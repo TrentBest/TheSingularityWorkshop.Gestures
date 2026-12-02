@@ -19,6 +19,8 @@ TheSingularityWorkshop.Gestures is the reusable model and CPU reference evaluato
 
 ## 🟦 01 What
 
+**Place in the Workshop universe — the Motion Studio (proposed narrative framing).** Gestures is the Workshop's movement and physical-procedure laboratory: it defines reusable procedures and deterministic reference evaluation for people, creatures, crews, crowds, and articulated mechanisms. A visitor should arrive from a StoryBuilder-authored scene, explore how its actors' procedures can be represented and evaluated, then return to the same story. StoryBuilder remains authoritative for characters, events, canon, and narrative provenance; Gestures remains authoritative for its procedure contracts and implementation evidence. Physics owns authoritative physical outcomes, while Renderer and Visualize own observer-relative representation and presentation. The Motion Studio is a proposed Pages/in-world framing, not an assertion that a StoryBuilder-backed scene integration is already complete. See the shared [Workshop universe coordination](https://github.com/TrentBest/StoryBuilder/issues/21), the [StoryBuilder spatial-scene handoff](https://github.com/TrentBest/StoryBuilder/issues/10), and the [Gestures Motion Studio blueprint](docs/GESTURES_MOTION_STUDIO.md).
+
 ![](docs/assets/dividers/blue.svg)
 
 A Gesture is more than a list of poses. It describes a physical procedure whose progress can be evaluated at a given time, with optional deterministic variation bounded around ideal motion.
