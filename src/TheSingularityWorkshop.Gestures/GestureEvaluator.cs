@@ -56,14 +56,27 @@ public static class GestureEvaluator
         var segmentLength = right.Time - left.Time;
         var amount = segmentLength <= 0d ? 1f : (float)((progress - left.Time) / segmentLength);
 
-        var names = new HashSet<string>(left.LocalTransforms.Keys, StringComparer.Ordinal);
-        names.UnionWith(right.LocalTransforms.Keys);
-        var transforms = new Dictionary<string, PoseTransform>(names.Count, StringComparer.Ordinal);
-        foreach (var name in names)
+        // Build the union directly into the owned result map. Avoid a temporary
+        // HashSet and preserve the existing left-then-right transform semantics.
+        var transforms = new Dictionary<string, PoseTransform>(
+            left.LocalTransforms.Count + right.LocalTransforms.Count,
+            StringComparer.Ordinal);
+        foreach (var pair in left.LocalTransforms)
         {
-            var from = left.LocalTransforms.TryGetValue(name, out var fromPose) ? fromPose : right.LocalTransforms[name];
-            var to = right.LocalTransforms.TryGetValue(name, out var toPose) ? toPose : from;
-            transforms.Add(name, PoseTransform.Interpolate(from, to, amount));
+            var to = right.LocalTransforms.TryGetValue(pair.Key, out var toPose)
+                ? toPose
+                : pair.Value;
+            transforms.Add(pair.Key, PoseTransform.Interpolate(pair.Value, to, amount));
+        }
+
+        foreach (var pair in right.LocalTransforms)
+        {
+            if (left.LocalTransforms.ContainsKey(pair.Key))
+                continue;
+
+            transforms.Add(
+                pair.Key,
+                PoseTransform.Interpolate(pair.Value, pair.Value, amount));
         }
 
         var lateral = (float)((sample.LateralUnit * 2d - 1d) * variation.MaximumLateralOffset);
