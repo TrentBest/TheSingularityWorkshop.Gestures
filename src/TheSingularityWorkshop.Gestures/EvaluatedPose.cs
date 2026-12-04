@@ -7,12 +7,11 @@ namespace TheSingularityWorkshop.Gestures;
 public sealed class EvaluatedPose
 {
     internal EvaluatedPose(double normalizedProgress, bool isComplete,
-        IReadOnlyDictionary<string, PoseTransform> localTransforms, Vector3 rootOffset)
+        Dictionary<string, PoseTransform> localTransforms, Vector3 rootOffset)
     {
         NormalizedProgress = normalizedProgress;
         IsComplete = isComplete;
-        LocalTransforms = new ReadOnlyDictionary<string, PoseTransform>(
-            localTransforms.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal));
+        LocalTransforms = new ReadOnlyDictionary<string, PoseTransform>(localTransforms);
         RootOffset = rootOffset;
     }
 
