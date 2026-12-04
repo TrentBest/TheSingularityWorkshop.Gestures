@@ -12,6 +12,7 @@ on:
           - chain
           - branching
           - crowd
+          - marching-cohort
   push:
     branches:
       - development
@@ -67,7 +68,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          profile="${{ inputs.profile || 'chain' }}"
+          profile="${{ inputs.profile || 'marching-cohort' }}"
           case "$profile" in
             chain)
               filter='*ChainHierarchyBenchmarks*'
@@ -77,6 +78,9 @@ jobs:
               ;;
             crowd)
               filter='*CrowdGestureEvaluationBenchmarks*'
+              ;;
+            marching-cohort)
+              filter='*MarchingSoldierCohortBenchmarks*'
               ;;
             *)
               echo "Unsupported benchmark profile."
@@ -94,7 +98,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: gestures-benchmarks-${{ inputs.profile || 'chain' }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: gestures-benchmarks-${{ inputs.profile || 'marching-cohort' }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             BenchmarkDotNet.Artifacts/**
             BenchmarkEvidence/**
