@@ -401,6 +401,42 @@ public sealed class GestureEvaluatorTests
         // not a finite classical acceleration or a derivative API.
     }
 
+    [Fact]
+    public void EvaluatorPreservesLeftOnlyAndRightOnlyTransformsAcrossKeyframes()
+    {
+        var definition = new GestureDefinition("test.asymmetric-transform-union", new[]
+        {
+            new GestureKeyframe(0d, new Dictionary<string, PoseTransform>
+            {
+                ["shared"] = new PoseTransform(new Vector3(0f, 0f, 0f), Quaternion.Identity, Vector3.One),
+                ["left-only"] = new PoseTransform(new Vector3(2f, 0f, 0f), Quaternion.Identity, Vector3.One)
+            }),
+            new GestureKeyframe(1d, new Dictionary<string, PoseTransform>
+            {
+                ["shared"] = new PoseTransform(new Vector3(10f, 0f, 0f), Quaternion.Identity, Vector3.One),
+                ["right-only"] = new PoseTransform(new Vector3(8f, 0f, 0f), Quaternion.Identity, Vector3.One)
+            })
+        });
+
+        var pose = GestureEvaluator.Evaluate(definition, 0.5d, 1d);
+
+        Assert.Equal(new[] { "left-only", "right-only", "shared" }, pose.LocalTransforms.Keys.OrderBy(name => name));
+        Assert.Equal(2f, pose.LocalTransforms["left-only"].Position.X);
+        Assert.Equal(8f, pose.LocalTransforms["right-only"].Position.X);
+        Assert.Equal(5f, pose.LocalTransforms["shared"].Position.X);
+    }
+
+    [Fact]
+    public void EvaluatedPoseTransformMapCannotBeMutatedThroughDictionaryInterface()
+    {
+        var pose = GestureEvaluator.Evaluate(CreateGesture(), 0.5d, 1d);
+        var transforms = Assert.IsAssignableFrom<IDictionary<string, PoseTransform>>(pose.LocalTransforms);
+
+        Assert.Throws<NotSupportedException>(() =>
+            transforms.Add("injected", PoseTransform.Identity));
+        Assert.DoesNotContain("injected", pose.LocalTransforms.Keys);
+    }
+
     private static GestureDefinition CreateGesture()
     {
         var start = new Dictionary<string, PoseTransform>
