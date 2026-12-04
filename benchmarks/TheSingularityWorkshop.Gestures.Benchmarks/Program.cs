@@ -166,3 +166,109 @@ public class CrowdGestureEvaluationBenchmarks
         return checksum;
     }
 }
+
+
+/// <summary>
+/// Measures the composed soldier-procedure and marching-cohesion path over a stable-ID cohort.
+/// Samples are prepared outside timing; this does not measure Physics keyed sampling, locomotion,
+/// collision, rig application, rendering, or GPU execution.
+/// </summary>
+[MemoryDiagnoser]
+public class MarchingSoldierCohortBenchmarks
+{
+    private GestureDefinition _procedure = null!;
+    private MarchingCohesionProgression _progression = null!;
+    private ulong[] _identities = null!;
+    private Dictionary<ulong, GestureVariationSample> _samples = null!;
+
+    [Params(1_000, 10_000, 100_000)]
+    public int AgentCount { get; set; }
+
+    [GlobalSetup]
+    public void Setup()
+    {
+        _procedure = CreateTacticalAdvance();
+        _progression = new MarchingCohesionProgression(
+            new GestureVariation { MaximumSpeedDeviation = 0.2d, MaximumLateralOffset = 0.4f },
+            new GestureVariation { MaximumSpeedDeviation = 0.025d, MaximumLateralOffset = 0.05f },
+            0.8d);
+
+        _identities = new ulong[AgentCount];
+        _samples = new Dictionary<ulong, GestureVariationSample>(AgentCount);
+        for (var i = 0; i < AgentCount; i++)
+        {
+            var identity = 0x534F4C4449455200UL + (ulong)i;
+            _identities[i] = identity;
+
+            // Deterministic fixture samples are keyed by stable identity and precomputed outside timing.
+            // This is sample preparation, not an RNG and not a substitute for Physics.Squirrel3Keyed.
+            var speedUnit = ((identity * 613UL) % 997UL) / 997d;
+            var lateralUnit = (((identity * 389UL) + 17UL) % 991UL) / 991d;
+            _samples.Add(identity, new GestureVariationSample(speedUnit, lateralUnit));
+        }
+    }
+
+    [Benchmark]
+    public double SixStepSoldierProcedureCohort()
+    {
+        var states = new Dictionary<ulong, MarchingCohesionState>(AgentCount);
+        foreach (var identity in _identities)
+            states.Add(identity, _progression.Start());
+
+        var checksum = 0d;
+        for (var step = 0; step < 6; step++)
+        {
+            foreach (var identity in _identities)
+            {
+                var state = states[identity];
+                var sample = _samples[identity];
+                var earlyPartial = state.Evaluate(_procedure, 0.25d, 1d, sample);
+                var latePartial = state.Evaluate(_procedure, 0.75d, 1d, sample);
+                checksum += earlyPartial.NormalizedProgress + latePartial.NormalizedProgress;
+                checksum += earlyPartial.RootOffset.X + latePartial.RootOffset.X;
+                states[identity] = state.CompleteMarchStep();
+            }
+        }
+
+        return checksum;
+    }
+
+    private static GestureDefinition CreateTacticalAdvance()
+    {
+        static PoseTransform At(float x, float y, float z) =>
+            new(new Vector3(x, y, z), Quaternion.Identity, Vector3.One);
+
+        static GestureKeyframe Frame(double time, params (string Name, PoseTransform Transform)[] values) =>
+            new(time, values.ToDictionary(value => value.Name, value => value.Transform, StringComparer.Ordinal));
+
+        return new GestureDefinition(
+            "soldier.tactical-advance",
+            [
+                Frame(0.0,
+                    ("root", At(0, 0, 0)),
+                    ("pelvis", At(0, 0.9f, 0)),
+                    ("left_foot", At(-0.12f, 0, 0)),
+                    ("right_foot", At(0.12f, 0, 0)),
+                    ("left_hand", At(-0.25f, 1.15f, 0.25f)),
+                    ("right_hand", At(0.25f, 1.15f, 0.25f))),
+                Frame(0.5,
+                    ("root", At(0, 0, 0.45f)),
+                    ("pelvis", At(0, 0.88f, 0.45f)),
+                    ("left_foot", At(-0.12f, 0, 0.62f)),
+                    ("right_foot", At(0.12f, 0, 0.28f)),
+                    ("left_hand", At(-0.25f, 1.13f, 0.7f)),
+                    ("right_hand", At(0.25f, 1.13f, 0.7f))),
+                Frame(1.0,
+                    ("root", At(0, 0, 0.9f)),
+                    ("pelvis", At(0, 0.9f, 0.9f)),
+                    ("left_foot", At(-0.12f, 0, 0.78f)),
+                    ("right_foot", At(0.12f, 0, 1.02f)),
+                    ("left_hand", At(-0.25f, 1.15f, 1.15f)),
+                    ("right_hand", At(0.25f, 1.15f, 1.15f)))
+            ],
+            [
+                new GestureAnchor("weapon-support", "left_hand", At(0, 0, 0)),
+                new GestureAnchor("weapon-control", "right_hand", At(0, 0, 0))
+            ]);
+    }
+}

@@ -15,6 +15,11 @@ on:
         required: true
         default: false
         type: boolean
+      deploy:
+        description: "Deploy the verified Pages artifact through CiAi"
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -201,7 +206,7 @@ jobs:
   prepare-pages:
     name: Prepare verified Pages artifact
     needs: build-and-test
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/development' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy == true && github.ref == 'refs/heads/development' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -230,7 +235,7 @@ jobs:
   deploy-pages:
     name: Deploy GitHub Pages through CiAi
     needs: prepare-pages
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/development' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy == true && github.ref == 'refs/heads/development' }}
     permissions:
       pages: write
       id-token: write

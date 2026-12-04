@@ -46,6 +46,93 @@ public sealed class SoldierMovementGestureTests
         Assert.Equal("left_hand", gesture.Anchors.Single(anchor => anchor.Name == "weapon-support").ParentJoint);
     }
 
+    [Fact]
+    public void TacticalAdvanceCohortIsIdentityStableAndTightensOnlyAtCompletedStepBoundaries()
+    {
+        var gesture = CreateTacticalAdvance();
+        var progression = new MarchingCohesionProgression(
+            new GestureVariation { MaximumSpeedDeviation = 0.2d, MaximumLateralOffset = 0.4f },
+            new GestureVariation { MaximumSpeedDeviation = 0.025d, MaximumLateralOffset = 0.05f },
+            0.5d);
+        var samples = new Dictionary<string, GestureVariationSample>(StringComparer.Ordinal)
+        {
+            ["soldier-alpha"] = new(0.2d, 0.8d),
+            ["soldier-bravo"] = new(0.65d, 0.35d),
+            ["soldier-charlie"] = new(0.9d, 0.1d),
+            ["soldier-delta"] = new(0.4d, 0.7d)
+        };
+        var states = samples.Keys.ToDictionary(
+            identity => identity,
+            _ => progression.Start(),
+            StringComparer.Ordinal);
+
+        // Enumeration order is deliberately changed; samples and state remain attached to stable IDs.
+        var forward = EvaluateCohort(samples.Keys, gesture, samples, states);
+        var reverse = EvaluateCohort(samples.Keys.Reverse(), gesture, samples, states);
+
+        foreach (var identity in samples.Keys)
+        {
+            AssertPoseEqual(forward[identity], reverse[identity]);
+            Assert.Equal(6, forward[identity].LocalTransforms.Count);
+            Assert.Equal(
+                new[] { "left_foot", "left_hand", "pelvis", "right_foot", "right_hand", "root" },
+                forward[identity].LocalTransforms.Keys.OrderBy(name => name, StringComparer.Ordinal));
+        }
+
+        var expectedSpeedDeviation = new[] { 0.2d, 0.1d, 0.05d, 0.025d };
+        var expectedLateralOffset = new[] { 0.4f, 0.2f, 0.1f, 0.05f };
+        for (var completedStep = 1; completedStep <= 6; completedStep++)
+        {
+            foreach (var identity in samples.Keys)
+                states[identity] = states[identity].CompleteMarchStep();
+
+            var variationIndex = completedStep / 2;
+            foreach (var identity in samples.Keys)
+            {
+                var state = states[identity];
+                Assert.Equal(completedStep, state.CompletedMarchSteps);
+                Assert.Equal(expectedSpeedDeviation[variationIndex], state.CurrentVariation.MaximumSpeedDeviation, 12);
+                Assert.Equal(expectedLateralOffset[variationIndex], state.CurrentVariation.MaximumLateralOffset, 6);
+
+                var sample = samples[identity];
+                var earlyPartial = state.Evaluate(gesture, 0.25d, 1d, sample);
+                var latePartial = state.Evaluate(gesture, 0.75d, 1d, sample);
+                Assert.Equal(earlyPartial.RootOffset, latePartial.RootOffset);
+                Assert.Equal(6, earlyPartial.LocalTransforms.Count);
+                Assert.Equal(
+                    new[] { "left_foot", "left_hand", "pelvis", "right_foot", "right_hand", "root" },
+                    earlyPartial.LocalTransforms.Keys.OrderBy(name => name, StringComparer.Ordinal));
+            }
+        }
+
+        // This verifies only deterministic requested local pose output and presentation offset.
+        // It does not claim locomotion, foot contact, slot occupancy, collision clearance, or world movement.
+        Assert.Equal(0, progression.Start().CompletedMarchSteps);
+    }
+
+    private static Dictionary<string, EvaluatedPose> EvaluateCohort(
+        IEnumerable<string> identities,
+        GestureDefinition gesture,
+        IReadOnlyDictionary<string, GestureVariationSample> samples,
+        IReadOnlyDictionary<string, MarchingCohesionState> states)
+    {
+        var results = new Dictionary<string, EvaluatedPose>(StringComparer.Ordinal);
+        foreach (var identity in identities)
+            results.Add(identity, states[identity].Evaluate(gesture, 0.4d, 1d, samples[identity]));
+        return results;
+    }
+
+    private static void AssertPoseEqual(EvaluatedPose expected, EvaluatedPose actual)
+    {
+        Assert.Equal(expected.NormalizedProgress, actual.NormalizedProgress);
+        Assert.Equal(expected.IsComplete, actual.IsComplete);
+        Assert.Equal(expected.RootOffset, actual.RootOffset);
+        Assert.Equal(expected.LocalTransforms.Keys.OrderBy(name => name, StringComparer.Ordinal),
+            actual.LocalTransforms.Keys.OrderBy(name => name, StringComparer.Ordinal));
+        foreach (var name in expected.LocalTransforms.Keys)
+            Assert.Equal(expected.LocalTransforms[name], actual.LocalTransforms[name]);
+    }
+
     private static GestureDefinition CreateTacticalAdvance()
     {
         static PoseTransform At(float x, float y, float z) =>
