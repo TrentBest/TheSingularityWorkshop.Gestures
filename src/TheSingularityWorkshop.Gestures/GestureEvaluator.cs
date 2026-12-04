@@ -59,7 +59,7 @@ public static class GestureEvaluator
         // Build the union directly into the owned result map. Avoid a temporary
         // HashSet and preserve the existing left-then-right transform semantics.
         var transforms = new Dictionary<string, PoseTransform>(
-            left.LocalTransforms.Count + right.LocalTransforms.Count,
+            left.LocalTransforms.Count,
             StringComparer.Ordinal);
         foreach (var pair in left.LocalTransforms)
         {
