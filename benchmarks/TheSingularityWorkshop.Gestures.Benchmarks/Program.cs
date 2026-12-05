@@ -180,6 +180,8 @@ public class MarchingSoldierCohortBenchmarks
     private MarchingCohesionProgression _progression = null!;
     private ulong[] _identities = null!;
     private Dictionary<ulong, GestureVariationSample> _samples = null!;
+    private GestureVariationSample[] _sampleValues = null!;
+    private MarchingCohesionState[] _arrayStates = null!;
 
     [Params(1_000, 10_000, 100_000)]
     public int AgentCount { get; set; }
@@ -195,6 +197,8 @@ public class MarchingSoldierCohortBenchmarks
 
         _identities = new ulong[AgentCount];
         _samples = new Dictionary<ulong, GestureVariationSample>(AgentCount);
+        _sampleValues = new GestureVariationSample[AgentCount];
+        _arrayStates = new MarchingCohesionState[AgentCount];
         for (var i = 0; i < AgentCount; i++)
         {
             var identity = 0x534F4C4449455200UL + (ulong)i;
@@ -204,7 +208,9 @@ public class MarchingSoldierCohortBenchmarks
             // This is sample preparation, not an RNG and not a substitute for Physics.Squirrel3Keyed.
             var speedUnit = ((identity * 613UL) % 997UL) / 997d;
             var lateralUnit = (((identity * 389UL) + 17UL) % 991UL) / 991d;
-            _samples.Add(identity, new GestureVariationSample(speedUnit, lateralUnit));
+            var sample = new GestureVariationSample(speedUnit, lateralUnit);
+            _samples.Add(identity, sample);
+            _sampleValues[i] = sample;
         }
     }
 
@@ -227,6 +233,34 @@ public class MarchingSoldierCohortBenchmarks
                 checksum += earlyPartial.NormalizedProgress + latePartial.NormalizedProgress;
                 checksum += earlyPartial.RootOffset.X + latePartial.RootOffset.X;
                 states[identity] = state.CompleteMarchStep();
+            }
+        }
+
+        return checksum;
+    }
+
+    /// <summary>
+    /// Measures the same six-step procedure with contiguous state/sample storage.
+    /// This isolates population-container overhead from the immutable pose-output allocations.
+    /// </summary>
+    [Benchmark]
+    public double SixStepSoldierCohortArrayIndexed()
+    {
+        for (var i = 0; i < _arrayStates.Length; i++)
+            _arrayStates[i] = _progression.Start();
+
+        var checksum = 0d;
+        for (var step = 0; step < 6; step++)
+        {
+            for (var i = 0; i < _identities.Length; i++)
+            {
+                var state = _arrayStates[i];
+                var sample = _sampleValues[i];
+                var earlyPartial = state.Evaluate(_procedure, 0.25d, 1d, sample);
+                var latePartial = state.Evaluate(_procedure, 0.75d, 1d, sample);
+                checksum += earlyPartial.NormalizedProgress + latePartial.NormalizedProgress;
+                checksum += earlyPartial.RootOffset.X + latePartial.RootOffset.X;
+                _arrayStates[i] = state.CompleteMarchStep();
             }
         }
 
