@@ -309,8 +309,8 @@ public class MarchingSoldierCohortBenchmarks
 
 
 /// <summary>
-/// Isolates the allocation and lookup trade-off between the current dictionary-backed
-/// immutable pose map and a compact array-backed IReadOnlyDictionary prototype.
+/// Isolates construction allocation, steady-state lookup, and combined cost for the current
+/// dictionary-backed immutable pose map and a compact array-backed IReadOnlyDictionary prototype.
 /// This is a benchmark-only representation; it does not alter the runtime API.
 /// </summary>
 [MemoryDiagnoser]
@@ -318,6 +318,8 @@ public class PoseOutputRepresentationBenchmarks
 {
     private string[] _names = null!;
     private PoseTransform[] _values = null!;
+    private IReadOnlyDictionary<string, PoseTransform> _dictionaryMap = null!;
+    private IReadOnlyDictionary<string, PoseTransform> _arrayBackedMap = null!;
 
     [Params(6, 12, 24)]
     public int TransformCount { get; set; }
@@ -334,10 +336,62 @@ public class PoseOutputRepresentationBenchmarks
                 Quaternion.Identity,
                 Vector3.One))
             .ToArray();
+
+        _dictionaryMap = CreateDictionaryMap();
+        _arrayBackedMap = CreateArrayBackedMap();
     }
 
     [Benchmark(Baseline = true)]
-    public IReadOnlyDictionary<string, PoseTransform> DictionaryAndReadOnlyWrapper()
+    public IReadOnlyDictionary<string, PoseTransform> DictionaryAndReadOnlyWrapper() =>
+        CreateDictionaryMap();
+
+    [Benchmark]
+    public IReadOnlyDictionary<string, PoseTransform> ArrayBackedReadOnlyMap() =>
+        CreateArrayBackedMap();
+
+    [Benchmark]
+    public int DictionaryLookup()
+    {
+        var checksum = 0;
+        foreach (var name in _names)
+            if (_dictionaryMap.TryGetValue(name, out var value))
+                checksum += value.Position.GetHashCode();
+        return checksum;
+    }
+
+    [Benchmark]
+    public int ArrayBackedLookup()
+    {
+        var checksum = 0;
+        foreach (var name in _names)
+            if (_arrayBackedMap.TryGetValue(name, out var value))
+                checksum += value.Position.GetHashCode();
+        return checksum;
+    }
+
+    [Benchmark]
+    public int DictionaryConstructionAndLookup()
+    {
+        var map = CreateDictionaryMap();
+        var checksum = 0;
+        foreach (var name in _names)
+            if (map.TryGetValue(name, out var value))
+                checksum += value.Position.GetHashCode();
+        return checksum;
+    }
+
+    [Benchmark]
+    public int ArrayBackedConstructionAndLookup()
+    {
+        var map = CreateArrayBackedMap();
+        var checksum = 0;
+        foreach (var name in _names)
+            if (map.TryGetValue(name, out var value))
+                checksum += value.Position.GetHashCode();
+        return checksum;
+    }
+
+    private IReadOnlyDictionary<string, PoseTransform> CreateDictionaryMap()
     {
         var values = new Dictionary<string, PoseTransform>(TransformCount, StringComparer.Ordinal);
         for (var i = 0; i < TransformCount; i++)
@@ -346,36 +400,13 @@ public class PoseOutputRepresentationBenchmarks
         return new System.Collections.ObjectModel.ReadOnlyDictionary<string, PoseTransform>(values);
     }
 
-    [Benchmark]
-    public IReadOnlyDictionary<string, PoseTransform> ArrayBackedReadOnlyMap()
+    private IReadOnlyDictionary<string, PoseTransform> CreateArrayBackedMap()
     {
         var entries = new KeyValuePair<string, PoseTransform>[TransformCount];
         for (var i = 0; i < TransformCount; i++)
             entries[i] = new KeyValuePair<string, PoseTransform>(_names[i], _values[i]);
 
         return new ArrayBackedPoseMap(entries);
-    }
-
-    [Benchmark]
-    public int DictionaryAndWrapperLookup()
-    {
-        var map = DictionaryAndReadOnlyWrapper();
-        var checksum = 0;
-        foreach (var name in _names)
-            if (map.TryGetValue(name, out var value))
-                checksum += value.Position.GetHashCode();
-        return checksum;
-    }
-
-    [Benchmark]
-    public int ArrayBackedLookup()
-    {
-        var map = ArrayBackedReadOnlyMap();
-        var checksum = 0;
-        foreach (var name in _names)
-            if (map.TryGetValue(name, out var value))
-                checksum += value.Position.GetHashCode();
-        return checksum;
     }
 
     private sealed class ArrayBackedPoseMap : IReadOnlyDictionary<string, PoseTransform>
