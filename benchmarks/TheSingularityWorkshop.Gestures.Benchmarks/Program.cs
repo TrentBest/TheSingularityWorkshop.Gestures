@@ -306,3 +306,136 @@ public class MarchingSoldierCohortBenchmarks
             ]);
     }
 }
+
+
+/// <summary>
+/// Isolates the allocation and lookup trade-off between the current dictionary-backed
+/// immutable pose map and a compact array-backed IReadOnlyDictionary prototype.
+/// This is a benchmark-only representation; it does not alter the runtime API.
+/// </summary>
+[MemoryDiagnoser]
+public class PoseOutputRepresentationBenchmarks
+{
+    private string[] _names = null!;
+    private PoseTransform[] _values = null!;
+
+    [Params(6, 12, 24)]
+    public int TransformCount { get; set; }
+
+    [GlobalSetup]
+    public void Setup()
+    {
+        _names = Enumerable.Range(0, TransformCount)
+            .Select(index => $"joint-{index}")
+            .ToArray();
+        _values = Enumerable.Range(0, TransformCount)
+            .Select(index => new PoseTransform(
+                new Vector3(index * 0.1f, index * 0.05f, index * -0.025f),
+                Quaternion.Identity,
+                Vector3.One))
+            .ToArray();
+    }
+
+    [Benchmark(Baseline = true)]
+    public IReadOnlyDictionary<string, PoseTransform> DictionaryAndReadOnlyWrapper()
+    {
+        var values = new Dictionary<string, PoseTransform>(TransformCount, StringComparer.Ordinal);
+        for (var i = 0; i < TransformCount; i++)
+            values.Add(_names[i], _values[i]);
+
+        return new System.Collections.ObjectModel.ReadOnlyDictionary<string, PoseTransform>(values);
+    }
+
+    [Benchmark]
+    public IReadOnlyDictionary<string, PoseTransform> ArrayBackedReadOnlyMap()
+    {
+        var entries = new KeyValuePair<string, PoseTransform>[TransformCount];
+        for (var i = 0; i < TransformCount; i++)
+            entries[i] = new KeyValuePair<string, PoseTransform>(_names[i], _values[i]);
+
+        return new ArrayBackedPoseMap(entries);
+    }
+
+    [Benchmark]
+    public int DictionaryAndWrapperLookup()
+    {
+        var map = DictionaryAndReadOnlyWrapper();
+        var checksum = 0;
+        foreach (var name in _names)
+            if (map.TryGetValue(name, out var value))
+                checksum += value.Position.GetHashCode();
+        return checksum;
+    }
+
+    [Benchmark]
+    public int ArrayBackedLookup()
+    {
+        var map = ArrayBackedReadOnlyMap();
+        var checksum = 0;
+        foreach (var name in _names)
+            if (map.TryGetValue(name, out var value))
+                checksum += value.Position.GetHashCode();
+        return checksum;
+    }
+
+    private sealed class ArrayBackedPoseMap : IReadOnlyDictionary<string, PoseTransform>
+    {
+        private readonly KeyValuePair<string, PoseTransform>[] _entries;
+
+        public ArrayBackedPoseMap(KeyValuePair<string, PoseTransform>[] entries) =>
+            _entries = entries ?? throw new ArgumentNullException(nameof(entries));
+
+        public int Count => _entries.Length;
+        public IEnumerable<string> Keys
+        {
+            get
+            {
+                foreach (var entry in _entries)
+                    yield return entry.Key;
+            }
+        }
+
+        public IEnumerable<PoseTransform> Values
+        {
+            get
+            {
+                foreach (var entry in _entries)
+                    yield return entry.Value;
+            }
+        }
+
+        public PoseTransform this[string key] =>
+            TryGetValue(key, out var value)
+                ? value
+                : throw new KeyNotFoundException($"The transform '{key}' does not exist.");
+
+        public bool ContainsKey(string key)
+        {
+            foreach (var entry in _entries)
+                if (StringComparer.Ordinal.Equals(entry.Key, key))
+                    return true;
+            return false;
+        }
+
+        public bool TryGetValue(string key, out PoseTransform value)
+        {
+            foreach (var entry in _entries)
+            {
+                if (!StringComparer.Ordinal.Equals(entry.Key, key))
+                    continue;
+
+                value = entry.Value;
+                return true;
+            }
+
+            value = default;
+            return false;
+        }
+
+        public IEnumerator<KeyValuePair<string, PoseTransform>> GetEnumerator() =>
+            ((IEnumerable<KeyValuePair<string, PoseTransform>>)_entries).GetEnumerator();
+
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() =>
+            _entries.GetEnumerator();
+    }
+}
