@@ -53,7 +53,6 @@ For the proposed host-side handoff to authoritative physical movement and collis
 4. Benchmark populations and memory access before selecting packed textures or structure buffers.
 5. Add complexity only when a real Gesture or consumer needs it.
 
-
 ## Articulated targets: current support and open contract
 
 ![Conceptual articulated-target topology and data-flow overview](assets/gesture-articulated-topologies.svg)
@@ -64,7 +63,6 @@ The illustrated topologies are examples, not standardized schemas. A consumer or
 
 The [articulated-motion contract proposal](ARTICULATED_MOTION_CONTRACT_PROPOSAL.md) remains a design reference, not a claim that the current evaluator composes hierarchies or solves IK. Keep future hierarchy composition, constraint solving, and physical contact capabilities explicitly bounded by their state, constraint, contact, and test contracts.
 
-
 ## Measured pose-output representation trade-offs
 
-The current dictionary-backed immutable pose map remains the production reference. The benchmark-only linear and sorted-array alternatives reduced construction allocation but regressed lookup and combined construction/lookup at 6, 12, and 24 transforms. See [Pose Output Representation Benchmark](POSE_OUTPUT_BENCHMARKS.md) for the measured results and the next allocation experiment. No runtime representation change is implied by the benchmark.
+The current dictionary-backed immutable pose map remains the production reference. The benchmark-only linear and sorted-array alternatives reduced construction allocation but regressed lookup and combined construction/lookup at 6, 12, and 24 transforms. See [Pose Output Representation Benchmark](POSE_OUTPUT_BENCHMARKS.md) for the measured results and the performance policy: front-load preparation, then prioritize execution speed in the hot path. No runtime representation change is implied by the benchmark.
