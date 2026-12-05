@@ -2,9 +2,23 @@
 
 ## Decision
 
-Keep the production `EvaluatedPose.LocalTransforms` representation unchanged for now. The compact array-backed prototype reduced construction allocation, but its lookup and combined construction-plus-lookup costs were worse on every tested transform count. The sorted-array/binary-search variant was slower still. Neither prototype is justified as a runtime replacement by this evidence.
+Keep the production `EvaluatedPose.LocalTransforms` representation unchanged. The compact array-backed prototype reduced construction allocation, but its lookup and combined construction-plus-lookup costs were worse on every tested transform count. The sorted-array/binary-search variant was slower still. Neither prototype is justified as a runtime replacement by this evidence.
 
-The benchmark-only experiments do establish a useful trade-off for a future representation study: compact storage can reduce bytes allocated per pose, but the dictionary remains materially faster for repeated name-based lookup at the small rig sizes measured here.
+The allocation reduction does not compensate for the slower lookup in the measured combined workload. The dictionary remains the production representation.
+
+## Runtime performance policy
+
+The priority is to front-load preparation. Build definitions, indexes, lookup structures, buffers, and other reusable state before execution begins wherever practical.
+
+Once execution starts, optimize the hot path for throughput and latency. Do not trade away execution speed merely to reduce allocation counts or bytes. Allocation reduction is valuable when it is free or improves runtime performance; it is not a reason to introduce slower lookups, extra indirection, or more work per evaluation.
+
+This distinction matters when evaluating benchmark results:
+
+- **Preparation cost:** construction and allocation before the simulation or procedure begins.
+- **Execution cost:** repeated work performed while agents are moving and procedures are being evaluated.
+- **Steady-state lookup:** the cost of accessing already-prepared data during execution.
+
+A lower allocation number is not, by itself, evidence of a faster runtime.
 
 ## Evidence
 
@@ -42,20 +56,12 @@ The sorted variant allocates the same number of bytes as the linear array varian
 | 12 | 399.79 ns | 604.10 ns | 834.28 ns |
 | 24 | 786.36 ns | 1,376.95 ns | 2,765.78 ns |
 
-The allocation reduction does not compensate for the slower lookup in the measured combined workload.
-
 ## Next experiment
 
-The next allocation investigation should focus on the per-evaluation output path rather than replacing dictionary lookup with a slower representation. In particular, measure the cost of the `ReadOnlyDictionary` wrapper around the evaluator-owned dictionary while preserving all existing observable guarantees:
+Investigate a prepared evaluation path that front-loads reusable structure while preserving fast dictionary lookup semantics. Candidate design: compile the gesture's transform-name union and keyframe-segment metadata once, then evaluate into caller-owned, preallocated per-agent storage. Keep the existing immutable `EvaluatedPose` API as the reference and compatibility path.
 
-- `EvaluatedPose` remains an immutable snapshot.
-- Consumers continue to receive `IReadOnlyDictionary<string, PoseTransform>`.
-- Attempts to mutate through `IDictionary<string, PoseTransform>` continue to fail.
-- Left-only, shared, and right-only transform behavior remains unchanged.
-- Deterministic reference vectors and CPU evaluator parity remain unchanged.
-
-The existing `crowd` benchmark profile already uses `MemoryDiagnoser` for `GestureEvaluator` and `EvaluateWithSample`; run and retain that profile alongside any wrapper experiment before accepting a runtime change. Do not infer a population-scale improvement from this small-map microbenchmark.
+This is a hypothesis, not an accepted optimization. Benchmark preparation separately from repeated execution, and compare end-to-end hot-path time at representative rig sizes and population counts. Reject any design that reduces allocation but slows execution. Preserve deterministic samples, interpolation semantics, and the existing immutable snapshot contract of `EvaluatedPose`.
 
 ## Scope boundary
 
-This report records measured benchmark evidence only. It does not claim a production optimization, GPU evaluator, articulated rig solver, Physics integration, or population batch engine.
+This report records measured benchmark evidence and the adopted performance policy. It does not claim a production optimization, GPU evaluator, articulated rig solver, Physics integration, or population batch engine.
