@@ -63,3 +63,8 @@ The current keyframe model maps stable transform names to local `PoseTransform` 
 The illustrated topologies are examples, not standardized schemas. A consumer or future articulated-target adapter must define how names map to its actual hierarchy. Evaluated local transforms do not imply inverse kinematics, collision solving, world-space reachability, or authoritative locomotion. Missing-transform behavior is described in the current data model and should not be interpreted as deleting a target joint.
 
 The [articulated-motion contract proposal](ARTICULATED_MOTION_CONTRACT_PROPOSAL.md) remains a design reference, not a claim that the current evaluator composes hierarchies or solves IK. Keep future hierarchy composition, constraint solving, and physical contact capabilities explicitly bounded by their state, constraint, contact, and test contracts.
+
+
+## Measured pose-output representation trade-offs
+
+The current dictionary-backed immutable pose map remains the production reference. The benchmark-only linear and sorted-array alternatives reduced construction allocation but regressed lookup and combined construction/lookup at 6, 12, and 24 transforms. See [Pose Output Representation Benchmark](POSE_OUTPUT_BENCHMARKS.md) for the measured results and the next allocation experiment. No runtime representation change is implied by the benchmark.
