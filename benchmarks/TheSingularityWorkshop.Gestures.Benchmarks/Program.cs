@@ -320,6 +320,7 @@ public class PoseOutputRepresentationBenchmarks
     private PoseTransform[] _values = null!;
     private IReadOnlyDictionary<string, PoseTransform> _dictionaryMap = null!;
     private IReadOnlyDictionary<string, PoseTransform> _arrayBackedMap = null!;
+    private IReadOnlyDictionary<string, PoseTransform> _sortedArrayBackedMap = null!;
 
     [Params(6, 12, 24)]
     public int TransformCount { get; set; }
@@ -339,6 +340,7 @@ public class PoseOutputRepresentationBenchmarks
 
         _dictionaryMap = CreateDictionaryMap();
         _arrayBackedMap = CreateArrayBackedMap();
+        _sortedArrayBackedMap = CreateSortedArrayBackedMap();
     }
 
     [Benchmark(Baseline = true)]
@@ -365,6 +367,31 @@ public class PoseOutputRepresentationBenchmarks
         var checksum = 0;
         foreach (var name in _names)
             if (_arrayBackedMap.TryGetValue(name, out var value))
+                checksum += value.Position.GetHashCode();
+        return checksum;
+    }
+
+    [Benchmark]
+    public int SortedArrayBackedLookup()
+    {
+        var checksum = 0;
+        foreach (var name in _names)
+            if (_sortedArrayBackedMap.TryGetValue(name, out var value))
+                checksum += value.Position.GetHashCode();
+        return checksum;
+    }
+
+    [Benchmark]
+    public IReadOnlyDictionary<string, PoseTransform> SortedArrayBackedReadOnlyMap() =>
+        CreateSortedArrayBackedMap();
+
+    [Benchmark]
+    public int SortedArrayBackedConstructionAndLookup()
+    {
+        var map = CreateSortedArrayBackedMap();
+        var checksum = 0;
+        foreach (var name in _names)
+            if (map.TryGetValue(name, out var value))
                 checksum += value.Position.GetHashCode();
         return checksum;
     }
@@ -409,12 +436,29 @@ public class PoseOutputRepresentationBenchmarks
         return new ArrayBackedPoseMap(entries);
     }
 
+    private IReadOnlyDictionary<string, PoseTransform> CreateSortedArrayBackedMap()
+    {
+        var entries = new KeyValuePair<string, PoseTransform>[TransformCount];
+        for (var i = 0; i < TransformCount; i++)
+            entries[i] = new KeyValuePair<string, PoseTransform>(_names[i], _values[i]);
+
+        Array.Sort(entries, static (left, right) =>
+            StringComparer.Ordinal.Compare(left.Key, right.Key));
+        return new ArrayBackedPoseMap(entries, sorted: true);
+    }
+
     private sealed class ArrayBackedPoseMap : IReadOnlyDictionary<string, PoseTransform>
     {
         private readonly KeyValuePair<string, PoseTransform>[] _entries;
+        private readonly bool _sorted;
 
-        public ArrayBackedPoseMap(KeyValuePair<string, PoseTransform>[] entries) =>
+        public ArrayBackedPoseMap(
+            KeyValuePair<string, PoseTransform>[] entries,
+            bool sorted = false)
+        {
             _entries = entries ?? throw new ArgumentNullException(nameof(entries));
+            _sorted = sorted;
+        }
 
         public int Count => _entries.Length;
         public IEnumerable<string> Keys
@@ -440,23 +484,40 @@ public class PoseOutputRepresentationBenchmarks
                 ? value
                 : throw new KeyNotFoundException($"The transform '{key}' does not exist.");
 
-        public bool ContainsKey(string key)
-        {
-            foreach (var entry in _entries)
-                if (StringComparer.Ordinal.Equals(entry.Key, key))
-                    return true;
-            return false;
-        }
+        public bool ContainsKey(string key) => TryGetValue(key, out _);
 
         public bool TryGetValue(string key, out PoseTransform value)
         {
-            foreach (var entry in _entries)
+            if (_sorted)
             {
-                if (!StringComparer.Ordinal.Equals(entry.Key, key))
-                    continue;
+                var low = 0;
+                var high = _entries.Length - 1;
+                while (low <= high)
+                {
+                    var middle = low + ((high - low) / 2);
+                    var comparison = StringComparer.Ordinal.Compare(_entries[middle].Key, key);
+                    if (comparison == 0)
+                    {
+                        value = _entries[middle].Value;
+                        return true;
+                    }
 
-                value = entry.Value;
-                return true;
+                    if (comparison < 0)
+                        low = middle + 1;
+                    else
+                        high = middle - 1;
+                }
+            }
+            else
+            {
+                foreach (var entry in _entries)
+                {
+                    if (!StringComparer.Ordinal.Equals(entry.Key, key))
+                        continue;
+
+                    value = entry.Value;
+                    return true;
+                }
             }
 
             value = default;
