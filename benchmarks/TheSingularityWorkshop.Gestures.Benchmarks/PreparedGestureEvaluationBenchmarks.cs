@@ -46,6 +46,8 @@ public class PreparedGestureEvaluationBenchmarks
             _workspaces[agent] = new Dictionary<string, PoseTransform>(
                 TransformCount, StringComparer.Ordinal);
         }
+
+        ValidatePreparedOutputAgainstReference();
     }
 
     [Benchmark(Baseline = true)]
@@ -85,6 +87,9 @@ public class PreparedGestureEvaluationBenchmarks
                 transformCount, StringComparer.Ordinal);
             for (var joint = 0; joint < transformCount; joint++)
             {
+                if (joint != 0 && (joint + frame) % 5 == 0)
+                    continue;
+
                 var x = joint * 0.1f + frame * 0.25f;
                 transforms.Add(
                     $"joint-{joint}",
