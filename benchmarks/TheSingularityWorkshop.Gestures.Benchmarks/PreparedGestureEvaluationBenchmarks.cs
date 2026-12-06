@@ -56,7 +56,7 @@ public class PreparedGestureEvaluationBenchmarks
         {
             var pose = GestureEvaluator.EvaluateWithSample(
                 _definition, 0.375d, 1d, _samples[agent], _variation);
-            checksum += pose.LocalTransforms["joint-0"].Position.X;
+            checksum += pose.LocalTransforms["joint-0"].Position.X + pose.NormalizedProgress;
         }
 
         return checksum;
