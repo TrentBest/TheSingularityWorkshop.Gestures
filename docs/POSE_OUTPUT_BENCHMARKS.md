@@ -73,7 +73,7 @@ This experiment deliberately does not change production code or the public API. 
 Treat results as a gate, not a foregone conclusion:
 - Compare per-operation time first; allocation reduction alone does not qualify.
 - Inspect every transform/keyframe/cohort size for regressions, not only the aggregate.
-- Verify output equivalence against the reference evaluator before considering production adoption.
+- The benchmark's global setup checks prepared output against the reference evaluator for every fixture agent, including segments with left-only and right-only transforms. Extend this validation if the fixture changes before considering production adoption.
 - Keep immutable `EvaluatedPose` snapshots as the compatibility/reference contract unless a separately measured design proves a safe replacement.
 
 No production optimization is claimed until the workflow has produced benchmark evidence and correctness has been established.
