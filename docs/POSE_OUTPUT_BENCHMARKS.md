@@ -62,6 +62,22 @@ Investigate a prepared evaluation path that front-loads reusable structure while
 
 This is a hypothesis, not an accepted optimization. Benchmark preparation separately from repeated execution, and compare end-to-end hot-path time at representative rig sizes and population counts. Reject any design that reduces allocation but slows execution. Preserve deterministic samples, interpolation semantics, and the existing immutable snapshot contract of `EvaluatedPose`.
 
+## Prepared-evaluation experiment (benchmark only)
+
+A benchmark-only prototype now compiles each adjacent keyframe pair into a transform union during global setup. During timed evaluation it selects the segment, interpolates the precompiled transform pairs, and writes into a caller-owned dictionary preallocated once per agent. The existing immutable evaluator remains the baseline.
+
+Run the `prepared-evaluation` profile in the **Measure Gestures benchmarks** workflow. The matrix covers 6, 12, and 24 transforms; 2, 4, and 8 keyframes; and cohorts of 1,000 and 10,000 agents. BenchmarkDotNet reports execution time and managed allocation separately.
+
+This experiment deliberately does not change production code or the public API. It tests whether moving keyframe-union construction and transform-name dictionary lookups out of the repeated evaluation path improves execution time after per-agent output maps have been allocated. The prototype preserves the current left-then-right transform union semantics, including holding a transform constant when it exists on only one side of a segment.
+
+Treat results as a gate, not a foregone conclusion:
+- Compare per-operation time first; allocation reduction alone does not qualify.
+- Inspect every transform/keyframe/cohort size for regressions, not only the aggregate.
+- Verify output equivalence against the reference evaluator before considering production adoption.
+- Keep immutable `EvaluatedPose` snapshots as the compatibility/reference contract unless a separately measured design proves a safe replacement.
+
+No production optimization is claimed until the workflow has produced benchmark evidence and correctness has been established.
+
 ## Scope boundary
 
 This report records measured benchmark evidence and the adopted performance policy. It does not claim a production optimization, GPU evaluator, articulated rig solver, Physics integration, or population batch engine.
