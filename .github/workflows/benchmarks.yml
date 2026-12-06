@@ -70,7 +70,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          profile="${{ inputs.profile || 'pose-output-representation' }}"
+          profile="${{ inputs.profile || 'prepared-evaluation' }}"
           case "$profile" in
             chain)
               filter='*ChainHierarchyBenchmarks*'
@@ -106,7 +106,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: gestures-benchmarks-${{ inputs.profile || 'pose-output-representation' }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: gestures-benchmarks-${{ inputs.profile || 'prepared-evaluation' }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             BenchmarkDotNet.Artifacts/**
             BenchmarkEvidence/**
