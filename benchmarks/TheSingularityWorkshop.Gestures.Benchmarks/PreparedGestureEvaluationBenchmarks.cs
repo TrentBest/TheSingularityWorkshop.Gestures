@@ -52,8 +52,8 @@ public class PreparedGestureEvaluationBenchmarks
 
     /// <summary>
     /// Refuses to benchmark the prepared prototype unless it matches the immutable CPU
-    /// reference across segment boundaries, clamped endpoints, every transform, and
-    /// the separately returned root-offset channel.
+    /// reference across segment boundaries, clamped endpoints, and every local transform.
+    /// It also guards the reference evaluator's separate root-offset calculation.
     /// </summary>
     private void ValidatePreparedOutputAgainstReference()
     {
