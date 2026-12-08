@@ -17,6 +17,7 @@ A learner should be able to:
 7. Change observer distance and attention to see Renderer select an appropriate representation and update cadence.
 8. Scale a cohort from one actor to a population, with measured CPU/GPU costs and explicit fidelity transitions.
 9. Export a reproducible experiment: inputs, versions, seed, samples, measurements, provenance, and limitations.
+10. Explore guided action procedures: see where hands should be placed, compare strict synchronized activation with forgiving timing windows, and inspect requested versus achieved movement. The [Procedure-to-Physical-Action model](PROCEDURE_TO_PHYSICAL_ACTION.md) defines this as a proposed integration, not a claim that the current browser lab already runs input or Physics.
 
 The studio must never imply that a presentation artifact is an authoritative simulation result.
 
