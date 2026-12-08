@@ -19,7 +19,7 @@ Gestures models the *procedure* separately from the entity, world, and presentat
 - **How large workloads scale:** identify compatible work that can share inputs, scheduling, or execution while preserving each participant's identity and result.
 - **What actually happened:** keep intended motion distinct from physical outcome, contact, completion, and observed success.
 
-A Gesture is therefore neither just a baked animation clip nor a physics solver. It is a reusable description of a physical procedure and the data-evaluation capabilities around it.
+A Gesture is therefore neither just a baked animation clip nor a physics solver. It is a reusable description of a physical procedure and the data-evaluation capabilities around it. For the expanded direction—guided hand/foot placement, synchronized interaction timing, articulated motion channels, skill-conditioned accuracy, and the Physics/material handoff—see [From Gesture Procedure to Physical Action](PROCEDURE_TO_PHYSICAL_ACTION.md). The document explicitly separates current evaluator guarantees from proposed runtime capabilities.
 
 ## Capability map and evidence boundaries
 
