@@ -50,6 +50,50 @@ public class PreparedGestureEvaluationBenchmarks
         ValidatePreparedOutputAgainstReference();
     }
 
+    /// <summary>
+    /// Refuses to benchmark the prepared prototype unless it matches the immutable CPU
+    /// reference across segment boundaries, clamped endpoints, every transform, and
+    /// the separately returned root-offset channel.
+    /// </summary>
+    private void ValidatePreparedOutputAgainstReference()
+    {
+        var elapsedSamples = new[] { 0d, 0.125d, 0.375d, 0.625d, 0.875d, 1d, 1.25d };
+        for (var agent = 0; agent < AgentCount; agent++)
+        {
+            foreach (var elapsed in elapsedSamples)
+            {
+                var sample = _samples[agent];
+                var expected = GestureEvaluator.EvaluateWithSample(
+                    _definition, elapsed, 1d, sample, _variation);
+                var actualProgress = _plan.EvaluateInto(
+                    elapsed, 1d, sample, _variation, _workspaces[agent]);
+
+                if (actualProgress != expected.NormalizedProgress)
+                    throw new InvalidOperationException(
+                        $"Prepared evaluator progress mismatch for agent {agent} at {elapsed:R}s.");
+
+                if (_workspaces[agent].Count != expected.LocalTransforms.Count)
+                    throw new InvalidOperationException(
+                        $"Prepared evaluator transform count mismatch for agent {agent} at {elapsed:R}s.");
+
+                foreach (var pair in expected.LocalTransforms)
+                {
+                    if (!_workspaces[agent].TryGetValue(pair.Key, out var actual) ||
+                        actual != pair.Value)
+                        throw new InvalidOperationException(
+                            $"Prepared evaluator transform mismatch for '{pair.Key}', agent {agent}, at {elapsed:R}s.");
+                }
+
+                var expectedLateral = (float)((sample.LateralUnit * 2d - 1d) *
+                    _variation.MaximumLateralOffset);
+                if (expected.RootOffset != new Vector3(expectedLateral, 0f, 0f))
+                    throw new InvalidOperationException(
+                        $"Reference evaluator root-offset fixture changed for agent {agent}.");
+            }
+        }
+    }
+    }
+
     [Benchmark(Baseline = true)]
     public double ExistingImmutableEvaluator()
     {
