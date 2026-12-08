@@ -92,7 +92,6 @@ public class PreparedGestureEvaluationBenchmarks
             }
         }
     }
-    }
 
     [Benchmark(Baseline = true)]
     public double ExistingImmutableEvaluator()
