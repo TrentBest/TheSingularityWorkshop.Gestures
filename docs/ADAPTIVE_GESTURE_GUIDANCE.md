@@ -1,6 +1,6 @@
 # Adaptive Gesture Guidance and Learned Action Affordances
 
-> **Status: architecture proposal and experience-design contract.** This document describes the intended reusable model and concrete integration slices. It does not claim that the current Gesture evaluator recognizes controller poses, renders ghost targets, tracks hand/controller input, predicts arrows, runs spell weaving, or computes skill-conditioned success.
+> **Status: architecture contract with a first implemented spatial-acceptance slice.** Gestures now has a deterministic, host-neutral spatial affordance evaluator for sphere/box targets, named frame and effector matching, tracking confidence/state, monotonic observation age, availability/expiry, and spatial tolerance. It does not claim live controller recognition, device tracking, coordinate conversion, ghost rendering, multi-effector synchronization, arrow forecasting, spell weaving, or skill-conditioned success. See [Spatial Affordance Evaluation](SPATIAL_AFFORDANCE_EVALUATION.md) for the implemented contract and evidence boundary.
 
 ## The idea
 
@@ -25,7 +25,7 @@ A future engine-neutral contract should distinguish these records:
 | Completion evidence | The host's rule evaluation and, where needed, Physics' achieved contact/motion evidence |
 | Presentation projection | Ghost geometry, color/opacity, particles, sound, haptics, labels and accessibility alternatives |
 
-The core should not depend on OpenXR, a headset SDK, a game engine, a renderer, or a specific controller. Host adapters map device observations to the declared semantic contract. A controller pose is an observation, not a universal domain event.
+The core should not depend on OpenXR, a headset SDK, a game engine, a renderer, or a specific controller. Host adapters map device observations to the declared semantic contract. A controller pose is an observation, not a universal domain event. The current evaluator accepts a host-normalized position sample in a named frame; frame conversion and device acquisition remain host responsibilities.
 
 ### Acceptance is a region, not always a point
 
@@ -150,7 +150,7 @@ The MyVR core remains independent of device SDKs. Do not add a Gestures or FSM_U
 
 ## Suggested implementation order
 
-1. Define the engine-neutral action/affordance records and deterministic evaluator.
+1. **Implemented foundation:** define engine-neutral spatial observations, target regions, acceptance requirements, and deterministic evaluator. See [Spatial Affordance Evaluation](SPATIAL_AFFORDANCE_EVALUATION.md).
 2. Add boundary, timing, decay, cancellation and multi-effector tests.
 3. Build a generated SVG/HTML guidance lab from evaluator output (not hand-authored animation).
 4. Coordinate MyVR's adapter contract and dependency gate.
