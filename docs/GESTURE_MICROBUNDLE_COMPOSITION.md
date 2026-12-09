@@ -124,7 +124,7 @@ The first adapter now exists in `src/TheSingularityWorkshop.Gestures.MicroBundle
 - The adapter is stateless, declares no MicroBundle dependencies, performs no load-time registration, and reports no arbitration changes.
 - The test suite checks the neutral interface/descriptor boundary and exact output parity with the core evaluator.
 
-The published 1.0.1 package targets .NET 8 and is consumable by this .NET 10 solution. MicroBundleDomain's current development source targets .NET 10 and adds typed, versioned provider preparation and portable identity contracts that are **not** in published 1.0.1. This adapter intentionally stays on the published surface; it does not pretend those additive source contracts are available.
+The published 1.0.1 package targets .NET 8 and is consumable by this .NET 10 solution. The integration project defaults to that exact package and also exposes an explicit `WorkshopUseRepositorySources=true` opt-in that references the sibling MicroBundleDomain development project, with a fail-fast path check. This mirrors the source-mode gate already used by FSM_COS; it does not silently switch dependency surfaces. MicroBundleDomain's current development source targets .NET 10 and adds typed, versioned provider preparation and portable identity contracts that are **not** in published 1.0.1. The adapter intentionally uses only the shared base runtime contract until those additive source contracts are needed and their source revision is pinned in the consuming build.
 
 **What this proves:** Gestures can expose an existing deterministic capability through the neutral published MicroBundle runtime interface without taking a dependency on FSM_COS, MicroBundleRepository, MyVR, or presentation systems.
 
