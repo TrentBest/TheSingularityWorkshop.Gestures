@@ -31,6 +31,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Checkout pinned MicroBundleDomain source for the explicit source-mode contract check
+        uses: actions/checkout@v7
+        with:
+          repository: TrentBest/TheSingularityWorkshop.MicroBundleDomain
+          ref: 45a355251591ad2c679cbaa019e3ad5e322f7409
+          path: external/TheSingularityWorkshop.MicroBundleDomain
+          persist-credentials: false
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
@@ -41,6 +49,13 @@ jobs:
 
       - name: Build
         run: dotnet build TheSingularityWorkshop.Gestures.slnx --configuration Release --no-restore
+
+      - name: Verify MicroBundle adapter against pinned development source
+        run: >
+          dotnet build src/TheSingularityWorkshop.Gestures.MicroBundles/TheSingularityWorkshop.Gestures.MicroBundles.csproj
+          --configuration Release
+          -p:WorkshopUseRepositorySources=true
+          -p:MicroBundleDomainProjectPath=../../external/TheSingularityWorkshop.MicroBundleDomain/TheSingularityWorkshop.MicroBundleDomain.csproj
 
       - name: Generate the living SVG from FSM_API and GestureEvaluator
         run: dotnet run --project tools/living-demo/living-demo.csproj --configuration Release -- --output docs/assets/gesture-motion.svg
