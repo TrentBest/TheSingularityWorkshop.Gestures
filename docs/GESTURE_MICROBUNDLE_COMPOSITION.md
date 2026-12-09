@@ -1,6 +1,6 @@
 # Gesture and Magic MicroBundle Composition Blueprint
 
-> **Status: first executable adapter in development; composition and publication remain open.** The integration project now wraps the deterministic CPU procedure evaluator in the published MicroBundleDomain 1.0.1 runtime contract. It is not yet a published Gestures MicroBundle package, a portable ontology manifest, an FSM_COS composition proof, or an implemented magic-school Experience.
+> **Status: two executable adapters and an FSM_COS composition acceptance test are implemented on development; exact-head CI is pending.** The adapters wrap deterministic procedure evaluation and spatial-affordance acceptance through the published MicroBundleDomain 1.0.1 runtime contract. They are not published Gestures packages or portable ontology artifacts, and the magic-school Experience is not implemented.
 
 ## The design rule
 
@@ -116,7 +116,7 @@ A consumer that only needs generic spatial guidance should not pull in magic. A 
 
 ## Current executable evidence
 
-The first adapter now exists in `src/TheSingularityWorkshop.Gestures.MicroBundles`:
+Two adapters now exist in `src/TheSingularityWorkshop.Gestures.MicroBundles`:
 
 - `GestureProcedureEvaluationMicroBundle` implements the published `IMicroBundle` contract from `TheSingularityWorkshop.MicroBundleDomain` **1.0.1** and delegates directly to the deterministic `GestureEvaluator`.
 - `SpatialAffordanceEvaluationMicroBundle` exposes the new deterministic sphere/box target evaluator with effector/frame matching, tracking confidence/state, monotonic freshness, availability/expiry, and tolerance.
