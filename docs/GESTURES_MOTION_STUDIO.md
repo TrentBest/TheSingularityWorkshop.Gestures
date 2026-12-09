@@ -18,6 +18,7 @@ A learner should be able to:
 8. Scale a cohort from one actor to a population, with measured CPU/GPU costs and explicit fidelity transitions.
 9. Export a reproducible experiment: inputs, versions, seed, samples, measurements, provenance, and limitations.
 10. Explore guided action procedures: see where hands should be placed, compare strict synchronized activation with forgiving timing windows, and inspect requested versus achieved movement. The [Procedure-to-Physical-Action model](PROCEDURE_TO_PHYSICAL_ACTION.md) defines this as a proposed integration, not a claim that the current browser lab already runs input or Physics.
+11. Explore adaptive ghost affordances: watch target regions appear, degrade and expire; compare novice/veteran acceptance envelopes; then enter a magical-weaving lesson with five permuted runes, two simultaneous connections, thread growth and burnout risk. The [Adaptive Gesture Guidance model](ADAPTIVE_GESTURE_GUIDANCE.md) is a proposed flagship experience, not an implemented live-input feature.
 
 The studio must never imply that a presentation artifact is an authoritative simulation result.
 
