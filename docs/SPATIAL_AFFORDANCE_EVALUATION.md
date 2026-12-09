@@ -1,6 +1,6 @@
 # Spatial Affordance Evaluation
 
-> **Status: implemented deterministic CPU contract with unit and composition tests.** This is a host-neutral acceptance evaluator, not live device tracking, coordinate conversion, ghost rendering, physical contact, or multi-effector synchronization.
+> **Status: implemented deterministic CPU contract with unit and composition tests; exact-head CI is pending.** This is a host-neutral acceptance evaluator, not live device tracking, coordinate conversion, ghost rendering, physical contact, or multi-effector synchronization.
 
 ## Purpose
 
