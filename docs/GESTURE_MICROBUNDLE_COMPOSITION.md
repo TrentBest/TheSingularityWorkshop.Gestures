@@ -1,6 +1,6 @@
 # Gesture and Magic MicroBundle Composition Blueprint
 
-> **Status: architecture and packaging plan.** This document defines proposed capability boundaries and a staged integration path. It does not claim that Gestures currently ships executable MicroBundles or that the magic-school Experience is implemented.
+> **Status: first executable adapter in development; composition and publication remain open.** The integration project now wraps the deterministic CPU procedure evaluator in the published MicroBundleDomain 1.0.1 runtime contract. It is not yet a published Gestures MicroBundle package, a portable ontology manifest, an FSM_COS composition proof, or an implemented magic-school Experience.
 
 ## The design rule
 
@@ -114,16 +114,32 @@ A consumer that only needs generic spatial guidance should not pull in magic. A 
 7. Optional providers are truly optional: missing renderer, audio, haptics, or Physics integrations must not invalidate a portable spell definition unless that capability is explicitly required.
 8. No artifact may claim a host capability merely because a matching interface name exists. Provider contract identity and exact contract version must be declared and resolved by the host.
 
-## First executable vertical slice
+## Current executable evidence
+
+The first adapter now exists in `src/TheSingularityWorkshop.Gestures.MicroBundles`:
+
+- `GestureProcedureEvaluationMicroBundle` implements the published `IMicroBundle` contract from `TheSingularityWorkshop.MicroBundleDomain` **1.0.1**.
+- The adapter delegates directly to the existing deterministic `GestureEvaluator`; it introduces no second evaluator or altered pose semantics.
+- The host supplies the non-zero in-process `MicroBundleDescriptor.Id` and exact version. That numeric ID is a local runtime identity only—not a portable ontology identity, repository storage handle, or serialized Experience manifest value.
+- The adapter is stateless, declares no MicroBundle dependencies, performs no load-time registration, and reports no arbitration changes.
+- The test suite checks the neutral interface/descriptor boundary and exact output parity with the core evaluator.
+
+The published 1.0.1 package targets .NET 8 and is consumable by this .NET 10 solution. MicroBundleDomain's current development source targets .NET 10 and adds typed, versioned provider preparation and portable identity contracts that are **not** in published 1.0.1. This adapter intentionally stays on the published surface; it does not pretend those additive source contracts are available.
+
+**What this proves:** Gestures can expose an existing deterministic capability through the neutral published MicroBundle runtime interface without taking a dependency on FSM_COS, MicroBundleRepository, MyVR, or presentation systems.
+
+**What it does not prove:** FSM_COS composition, portable ontology resolution, immutable artifact retrieval/digest verification, exact typed-provider resolution, or third-party package distribution. The adapter project is an in-repository integration surface and is not packed for publication. The first reusable MicroBundle is procedure evaluation; spatial affordance and multi-effector capabilities still need their own implemented, test-backed Gestures contracts before they can be packaged.
+
+## Next executable vertical slice
 
 The first slice should prove the packaging seam without prematurely implementing a live magic runtime:
 
-1. Confirm the current MicroBundleDomain development contract and the dependency-policy/source-integration gate.
-2. Add the smallest supported MicroBundleDomain source/package dependency to the appropriate Gestures integration project—do not duplicate IMicroBundle, descriptor, dependency, or portable-identity contracts inside Gestures.
-3. Wrap one Gestures-owned capability (the deterministic spatial affordance evaluator) as an IMicroBundle with a stable provider contract and explicit, pinned dependencies.
-4. Compose it with a small in-memory catalog through the supported FSM_COS development contract; do not require Azure or production repository credentials for the first test.
-5. Test exact dependency closure, missing dependency, incompatible version, configuration validation, deterministic output, and fail-closed behavior.
-6. Only after that seam is proven, add the multi-effector capability and have Experiences author a minimal rune-weaving consumer.
+1. Add a separate integration consumer that composes the adapter through the supported FSM_COS development contract and an in-memory catalog; keep FSM_COS out of the Gestures runtime project and do not require Azure or production repository credentials.
+2. Test host-assigned runtime identity, exact bundle version selection, load order, convergence, missing/incompatible dependencies, and fail-closed behavior at the composition boundary.
+3. Reconcile the source-only portable identity/provider contracts only when the cross-repository dependency-policy gate explicitly permits that source revision. Do not duplicate those contracts or infer that package 1.0.1 contains them.
+4. Implement and test a distinct spatial affordance capability in Gestures, then wrap it as a separate MicroBundle only when it has a stable reusable contract.
+5. Add multi-effector coordination as another capability only when it can be independently versioned and reused.
+6. Coordinate with Experiences to consume procedure/guidance capabilities while retaining Experience ownership of rune/weave/strain rules.
 7. Package/store immutable artifacts through MicroBundleRepository only after portable identity, digest, and materialization policy are verified end-to-end.
 
 The currently published MicroBundleDomain package and its development source do not necessarily target the same framework/API surface. Do not add an assumed package version or silently bind to a development-only interface. Prefer the approved sibling-source integration path for development, and record the exact package/source revision used by CI.
