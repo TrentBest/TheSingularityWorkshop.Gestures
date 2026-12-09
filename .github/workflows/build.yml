@@ -57,6 +57,9 @@ jobs:
       - name: Generate Extremus population SVG from the CPU baker
         run: dotnet run --project tools/extremus-crowd-demo/extremus-crowd-demo.csproj --configuration Release --no-build -- --output docs/assets/extremus-crowd-bake.svg
 
+      - name: Generate spatial affordance trace from the deterministic CPU evaluator
+        run: dotnet run --project tools/spatial-affordance-demo/spatial-affordance-demo.csproj --configuration Release -- --output docs/assets/spatial-affordance-trace.json
+
       - name: Validate documentation SVG XML and visible provenance
         shell: python {0}
         run: |
@@ -99,6 +102,7 @@ jobs:
             docs/assets/extremus-crowd-bake.svg
             docs/assets/provider-actor-choice.svg
             docs/assets/provider-actor-choice.json
+            docs/assets/spatial-affordance-trace.json
 
       - name: Require crowd-response SVG snapshot parity
         shell: bash
@@ -133,7 +137,7 @@ jobs:
           fi
 
       - name: Verify SVG formatting
-        run: git diff --check -- docs/assets/gesture-*.svg docs/assets/gesture-motion-samples.json docs/assets/speech-scene-population.svg docs/assets/crowd-response-schedule.svg docs/assets/extremus-crowd-bake.svg docs/assets/provider-actor-choice.svg docs/assets/provider-actor-choice.json
+        run: git diff --check -- docs/assets/gesture-*.svg docs/assets/gesture-motion-samples.json docs/assets/speech-scene-population.svg docs/assets/crowd-response-schedule.svg docs/assets/extremus-crowd-bake.svg docs/assets/provider-actor-choice.svg docs/assets/provider-actor-choice.json docs/assets/spatial-affordance-trace.json
 
       - name: Test with coverage
         run: >
