@@ -23,6 +23,9 @@
     <None Include="../../docs/SKILL_DISTRIBUTION_DEMO.md" Pack="true" PackagePath="docs/" />
     <None Include="../../docs/COORDINATED_INDIVIDUALITY_THEORY.md" Pack="true" PackagePath="docs/" />
     <None Include="../../docs/TEACHER_GUIDE.md" Pack="true" PackagePath="docs/" />
+    <None Include="../../docs/ADAPTIVE_GESTURE_GUIDANCE.md" Pack="true" PackagePath="docs/" />
+    <None Include="../../docs/SPATIAL_AFFORDANCE_EVALUATION.md" Pack="true" PackagePath="docs/" />
+    <None Include="../../docs/GESTURE_MICROBUNDLE_COMPOSITION.md" Pack="true" PackagePath="docs/" />
     <None Include="../../docs/skill-distribution-demo.html" Pack="true" PackagePath="docs/" />
   </ItemGroup>
 </Project>
