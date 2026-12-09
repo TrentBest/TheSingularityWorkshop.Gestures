@@ -35,7 +35,7 @@ public sealed class MagicSpellGestureTests
     }
 
     [Fact]
-    public void SpellRequiresAllFiveElementsAndAValidSpiritAlignment()
+    public void SpellRequiresFourBaseElementsAndExactlyOneValidFifthElement()
     {
         var spell = CreateSpell();
         var incomplete = new[]
@@ -50,6 +50,15 @@ public sealed class MagicSpellGestureTests
         Assert.False(spell.TryAccept(
             [.. incomplete, new SpellThread(MagicElement.Spirit, "#C7A7FF", 0.5f, (SpiritAlignment)99)],
             triggerReleased: true, out _));
+
+        var darknessSpell = CreateSpell(fifthElement: MagicElement.Darkness);
+        Assert.True(darknessSpell.TryAccept(
+            ValidWeave(fifthElement: MagicElement.Darkness), triggerReleased: true, out _));
+
+        Assert.False(darknessSpell.TryAccept(
+            ValidWeave(fifthElement: MagicElement.Spirit), triggerReleased: true, out _));
+        Assert.False(spell.TryAccept(
+            ValidWeave(fifthElement: MagicElement.Darkness), triggerReleased: true, out _));
     }
 
     [Fact]
@@ -117,25 +126,29 @@ public sealed class MagicSpellGestureTests
 
     private static SpellWeaveDefinition CreateSpell(
         float minimumThickness = 0.25f,
-        float maximumThickness = 1.0f) => new(
+        float maximumThickness = 1.0f,
+        MagicElement fifthElement = MagicElement.Spirit) => new(
         minimumThickness,
         maximumThickness,
-        requiredElements: [MagicElement.Earth, MagicElement.Air, MagicElement.Water, MagicElement.Fire, MagicElement.Spirit]);
+        requiredElements: [MagicElement.Earth, MagicElement.Air, MagicElement.Water, MagicElement.Fire, fifthElement]);
 
-    private static SpellThread[] ValidWeave(float thickness = 0.5f) =>
+    private static SpellThread[] ValidWeave(
+        float thickness = 0.5f,
+        MagicElement fifthElement = MagicElement.Spirit) =>
     [
         new(MagicElement.Earth, "#9A6A3A", thickness),
         new(MagicElement.Air, "#DDEEFF", thickness),
         new(MagicElement.Water, "#2588DD", thickness),
         new(MagicElement.Fire, "#FF5A22", thickness),
-        new(MagicElement.Spirit, "#C7A7FF", thickness, SpiritAlignment.Neutral)
+        new(fifthElement, "#C7A7FF", thickness,
+            fifthElement == MagicElement.Spirit ? SpiritAlignment.Neutral : null)
     ];
 
     private static PoseTransform At(float x, float y, float z) =>
         new(new Vector3(x, y, z), Quaternion.Identity, Vector3.One);
 }
 
-internal enum MagicElement { Earth, Air, Water, Fire, Spirit }
+internal enum MagicElement { Earth, Air, Water, Fire, Spirit, Darkness }
 internal enum SpiritAlignment { Good, Neutral, Evil }
 
 internal sealed record SpellThread(
