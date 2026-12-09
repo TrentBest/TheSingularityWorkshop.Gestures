@@ -10,10 +10,13 @@
   <ItemGroup Condition="'$(WorkshopUseRepositorySources)' != 'true'">
     <PackageReference Include="TheSingularityWorkshop.MicroBundleDomain" Version="1.0.1" />
   </ItemGroup>
+  <PropertyGroup Condition="'$(WorkshopUseRepositorySources)' == 'true'">
+    <MicroBundleDomainProjectPath Condition="'$(MicroBundleDomainProjectPath)' == ''">../../../TheSingularityWorkshop.MicroBundleDomain/TheSingularityWorkshop.MicroBundleDomain.csproj</MicroBundleDomainProjectPath>
+  </PropertyGroup>
   <ItemGroup Condition="'$(WorkshopUseRepositorySources)' == 'true'">
-    <ProjectReference Include="../../../TheSingularityWorkshop.MicroBundleDomain/TheSingularityWorkshop.MicroBundleDomain.csproj" />
+    <ProjectReference Include="$(MicroBundleDomainProjectPath)" />
   </ItemGroup>
   <Target Name="ValidateMicroBundleDomainSource" BeforeTargets="PrepareForBuild" Condition="'$(WorkshopUseRepositorySources)' == 'true'">
-    <Error Condition="!Exists('../../../TheSingularityWorkshop.MicroBundleDomain/TheSingularityWorkshop.MicroBundleDomain.csproj')" Text="Workshop source mode requires sibling repository TheSingularityWorkshop.MicroBundleDomain on development." />
+    <Error Condition="!Exists('$(MicroBundleDomainProjectPath)')" Text="Workshop source mode requires the approved MicroBundleDomain project path; provide a sibling checkout or MicroBundleDomainProjectPath." />
   </Target>
 </Project>
