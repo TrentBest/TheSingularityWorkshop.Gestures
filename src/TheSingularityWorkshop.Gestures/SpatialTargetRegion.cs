@@ -46,20 +46,24 @@ public sealed class SpatialTargetRegion
 
     internal bool Contains(Vector3 positionMeters, float toleranceMeters)
     {
-        var offset = Vector3.Abs(positionMeters - CenterMeters);
+        var dx = (double)positionMeters.X - CenterMeters.X;
+        var dy = (double)positionMeters.Y - CenterMeters.Y;
+        var dz = (double)positionMeters.Z - CenterMeters.Z;
+        var tolerance = (double)toleranceMeters;
+
         return Shape switch
         {
             SpatialTargetShape.Sphere =>
-                Vector3.DistanceSquared(positionMeters, CenterMeters) <= Square(RadiusMeters + toleranceMeters),
+                dx * dx + dy * dy + dz * dz <= Square((double)RadiusMeters + tolerance),
             SpatialTargetShape.AxisAlignedBox =>
-                offset.X <= HalfExtentsMeters.X + toleranceMeters &&
-                offset.Y <= HalfExtentsMeters.Y + toleranceMeters &&
-                offset.Z <= HalfExtentsMeters.Z + toleranceMeters,
+                Math.Abs(dx) <= HalfExtentsMeters.X + tolerance &&
+                Math.Abs(dy) <= HalfExtentsMeters.Y + tolerance &&
+                Math.Abs(dz) <= HalfExtentsMeters.Z + tolerance,
             _ => false
         };
     }
 
-    private static float Square(float value) => value * value;
+    private static double Square(double value) => value * value;
 
     private static void ValidateFinite(Vector3 value, string parameterName)
     {
