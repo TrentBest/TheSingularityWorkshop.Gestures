@@ -77,7 +77,7 @@ Two independent adapters now exist in `TheSingularityWorkshop.Gestures.MicroBund
 - `GestureProcedureEvaluationMicroBundle` exposes deterministic pose evaluation.
 - `SpatialAffordanceEvaluationMicroBundle` exposes the spatial acceptance evaluator.
 
-Both implement the published MicroBundleDomain 1.0.1 runtime interface, have host-assigned numeric in-process identities, no declared dependencies, no load-time side effects, and no arbitration changes. A separate integration test composes both roots through FSM_COS 0.1.0-alpha.7 using an in-memory catalog and inspects their behavior from the returned `RuntimeAssembly`.
+Both implement the published MicroBundleDomain 1.0.1 runtime interface, have host-assigned numeric in-process identities, no declared dependencies, no load-time side effects, and no arbitration changes. A separate integration test composes both roots through FSM_COS 0.1.0-alpha.6 using an in-memory catalog and inspects their behavior from the returned `RuntimeAssembly`.
 
 This is proof of the published numeric compatibility path only. It is not a portable ontology manifest, a digest-verified artifact retrieval path, or source-only typed-provider resolution. Neither adapter project is packed for publication.
 
