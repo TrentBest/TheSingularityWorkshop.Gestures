@@ -66,6 +66,37 @@ public sealed class GestureProcedureEvaluationMicroBundleTests
             () => new GestureProcedureEvaluationMicroBundle(1, " "));
     }
 
+
+    [Fact]
+    public void Spatial_bundle_implements_the_same_neutral_contract_and_delegates_to_the_core_evaluator()
+    {
+        var bundle = new SpatialAffordanceEvaluationMicroBundle(161803, "0.1.0-alpha.1");
+        var definition = new SpatialAffordanceDefinition(
+            "generic.target",
+            "right-hand",
+            "player",
+            SpatialTargetRegion.Sphere(Vector3.Zero, 0.2f),
+            toleranceMeters: 0.05f,
+            minimumTrackingConfidence: 0.7d,
+            availableFromNanoseconds: 10,
+            expiresAtNanoseconds: 1000,
+            maximumObservationAgeNanoseconds: 100);
+        var observation = new GestureSpatialObservation(
+            "right-hand",
+            100,
+            "player",
+            new Vector3(0.1f, 0f, 0f),
+            0.95d,
+            GestureTrackingState.Tracked);
+
+        Assert.IsAssignableFrom<IMicroBundle>(bundle);
+        Assert.Empty(bundle.Dependencies);
+        Assert.Equal(161803UL, bundle.Descriptor.Id);
+        Assert.Equal(
+            SpatialAffordanceStatus.Accepted,
+            bundle.Evaluate(definition, observation, evaluatedAtNanoseconds: 120).Status);
+    }
+
     private static GestureDefinition CreateDefinition()
     {
         var start = new PoseTransform(Vector3.Zero, Quaternion.Identity, Vector3.One);
