@@ -4,15 +4,15 @@
 
 ## The interaction
 
-The player pulls the **left trigger** to enter spell-weaving mode. The five elements are presented around a central weave:
+The player pulls the **left trigger** to enter spell-weaving mode. Each cast activates exactly five elemental identities around a central weave:
 
 - Earth
 - Air
 - Water
 - Fire
-- Spirit — with a selected alignment of **good, neutral, or evil**
+- Exactly one of Spirit or Darkness
 
-Spirit is one element with an alignment, not three additional elements. The alignment is a spell/domain property; it does not imply that the player's body or Gesture evaluator changes moral state.
+Spirit and Darkness are mutually exclusive alternatives for the fifth active identity; they are never both active in the same cast. Spirit may carry a selected alignment of **good, neutral, or evil**. That alignment belongs to the spell domain and does not imply that the player's body or Gesture evaluator changes moral state. Darkness does not inherit Spirit's alignment field.
 
 As the player moves an arm toward an elemental node, the host interprets tracked motion and requests the corresponding physical procedure. The visual flow should follow the tracked limb: energy races along the forearm toward the elbow, travels up the arm, then arcs into the casting sphere. At the sphere, the element becomes a colored thread in the weave.
 
@@ -22,7 +22,7 @@ The left trigger is then released to request a cast. Releasing is a request, not
 
 Each thread needs at least:
 
-- **Element identity** — Earth, Air, Water, Fire, or Spirit.
+- **Element identity** — Earth, Air, Water, Fire, and exactly one of Spirit or Darkness.
 - **Color** — presentation metadata selected by the element/skin policy.
 - **Thickness** — measured or authored scalar with a documented unit and finite range.
 - **Acquisition evidence** — which tracked movement/interaction selected the element, with the host responsible for confidence and tracking validity.
@@ -55,14 +55,14 @@ Ready → Weaving → Validating → CastAccepted | CastRejected
 
 The host should also define interruption exits for trigger cancellation, tracking loss, unreachable nodes, a changed spell selection, invalid thread thickness, and player movement that invalidates the weave. An interrupted weave must not accidentally cast merely because a stale trigger-release event arrives.
 
-Each acquired thread is retained as explicit weave data. Do not infer the complete spell from the final pose alone: two visually similar poses may encode different element order, alignment, or modifier choices.
+Each acquired thread is retained as explicit weave data. Do not infer the complete spell from the final pose alone: two visually similar poses may encode different element order, fifth-element selection, Spirit alignment, or modifier choices.
 
 ## Suggested acceptance tests
 
 - The same Gesture definition, elapsed time, and identity seed produce the same evaluated pose.
 - Reaching and channeling are separate physical procedures with provider-defined anchors.
 - A thread cannot be accepted when its thickness is non-finite or outside the spell's declared range.
-- Spirit alignment accepts only good, neutral, or evil and is attached only to a Spirit thread.
+- Exactly one of Spirit or Darkness is active in a cast; they cannot coexist. Spirit alignment accepts only good, neutral, or evil and is attached only to a Spirit thread; Darkness has no Spirit alignment.
 - Releasing the trigger does not cast until the host validates all required threads and constraints.
 - Missing elements, wrong order, invalid thickness, tracking loss, and interruption are distinguishable outcomes.
 - Variation within a spell's declared tolerance is accepted; variation outside it is rejected.
@@ -74,7 +74,7 @@ Each acquired thread is retained as explicit weave data. Do not infer the comple
 |---|---|
 | Ideal physical procedure, keyframes, anchors, deterministic pose evaluation | Gestures |
 | Controller input, tracked joints, IK target selection, tracking confidence | VR/input host and kinematics integration |
-| Spell grammar, spirit alignment, thickness limits, modifiers, acceptance and effects | Magic/spell domain |
+| Spell grammar, mutually exclusive Spirit/Darkness selection, Spirit alignment, thickness limits, modifiers, acceptance and effects | Magic/spell domain |
 | Trigger mode and interruption lifecycle | Experience/behavior host |
 | Element trail, colored thread, casting sphere, feedback visuals | Renderer/Visualize consumer |
 | Sound, voice, elemental audio and spatial mix | Audio capability |
