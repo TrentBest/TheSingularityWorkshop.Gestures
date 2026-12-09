@@ -167,3 +167,9 @@ The currently published MicroBundleDomain package and its development source do 
 - [Experiences — Elemental Weaving Academy](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/issues/80)
 - [MyVR — spatial gesture-guidance adapter](https://github.com/TrentBest/TheSingularityWorkshop.MyVR/issues/47)
 - [StoryBuilder shared-universe coordination](https://github.com/TrentBest/StoryBuilder/issues/21)
+
+## Living evidence experience
+
+The Pages source includes the [Spatial Acceptance Lab](spatial-affordance-lab.html). Its `tools/spatial-affordance-demo` generator executes the actual C# evaluator against a deterministic synthetic case set and writes `docs/assets/spatial-affordance-trace.json` with the source revision. The build workflow uploads that generated trace with the Pages assets. The browser only visualizes captured evaluator outcomes; it does not reimplement acceptance logic and does not consume live controller or user-pose data.
+
+The lab is an engineering exhibit, not a canonical academy scene. StoryBuilder owns the shared visitor route, characters, and scene continuity; Gestures owns the evaluator semantics and evidence provenance.
