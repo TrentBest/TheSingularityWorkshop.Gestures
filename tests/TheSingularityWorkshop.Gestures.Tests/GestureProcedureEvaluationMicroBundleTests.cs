@@ -1,6 +1,8 @@
 using System.Numerics;
+using TheSingularityWorkshop.Gestures;
 using TheSingularityWorkshop.Gestures.MicroBundles;
 using TheSingularityWorkshop.MicroBundleDomain;
+using Xunit;
 
 namespace TheSingularityWorkshop.Gestures.Tests;
 
