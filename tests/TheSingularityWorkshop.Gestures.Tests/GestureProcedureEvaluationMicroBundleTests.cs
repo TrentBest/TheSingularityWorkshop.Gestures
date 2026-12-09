@@ -50,7 +50,9 @@ public sealed class GestureProcedureEvaluationMicroBundleTests
         Assert.Equal(expected.NormalizedProgress, actual.NormalizedProgress);
         Assert.Equal(expected.IsComplete, actual.IsComplete);
         Assert.Equal(expected.RootOffset, actual.RootOffset);
-        Assert.Equal(expected.LocalTransforms, actual.LocalTransforms);
+        Assert.Equal(expected.LocalTransforms.Count, actual.LocalTransforms.Count);
+        foreach (var (name, transform) in expected.LocalTransforms)
+            Assert.Equal(transform, actual.LocalTransforms[name]);
     }
 
     [Fact]
