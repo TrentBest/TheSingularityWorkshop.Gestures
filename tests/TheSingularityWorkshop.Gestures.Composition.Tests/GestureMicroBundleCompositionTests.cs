@@ -13,21 +13,45 @@ public sealed class GestureMicroBundleCompositionTests
     public void FsmCos_composes_the_Gesture_capability_and_returns_the_evaluable_bundle()
     {
         var bundle = new GestureProcedureEvaluationMicroBundle(41001, "0.1.0-alpha.1");
-        var catalog = new InMemoryCatalog(bundle);
+        var spatialBundle = new SpatialAffordanceEvaluationMicroBundle(41002, "0.1.0-alpha.1");
+        var catalog = new InMemoryCatalog(bundle, spatialBundle);
         var manifest = new RuntimeManifest(
             RuntimeId: 91001,
-            Bundles: [new MicroBundleManifestEntry(bundle.Id, bundle.Descriptor.Version)]);
+            Bundles:
+            [
+                new MicroBundleManifestEntry(bundle.Id, bundle.Descriptor.Version),
+                new MicroBundleManifestEntry(spatialBundle.Id, spatialBundle.Descriptor.Version)
+            ]);
 
         var assembly = new FsmCos(catalog).Execute(manifest);
 
-        var composed = Assert.Single(assembly.Bundles);
-        Assert.Same(bundle, composed);
+        Assert.Equal(2, assembly.Bundles.Count);
         Assert.Equal(0, assembly.ArbitrationRounds);
 
-        var capability = Assert.IsType<GestureProcedureEvaluationMicroBundle>(composed);
+        var capability = Assert.Single(assembly.Bundles.OfType<GestureProcedureEvaluationMicroBundle>());
+        var composedSpatial = Assert.Single(assembly.Bundles.OfType<SpatialAffordanceEvaluationMicroBundle>());
+        Assert.Same(bundle, capability);
+        Assert.Same(spatialBundle, composedSpatial);
+
         var pose = capability.Evaluate(CreateDefinition(), elapsedSeconds: 0.5, durationSeconds: 1.0);
         Assert.InRange(pose.NormalizedProgress, 0d, 1d);
         Assert.Single(pose.LocalTransforms);
+
+        var affordance = new SpatialAffordanceDefinition(
+            "generic.target",
+            "right-hand",
+            "player",
+            SpatialTargetRegion.Sphere(Vector3.Zero, 0.2f),
+            toleranceMeters: 0.05f,
+            minimumTrackingConfidence: 0.7d,
+            availableFromNanoseconds: 10,
+            expiresAtNanoseconds: 1000,
+            maximumObservationAgeNanoseconds: 100);
+        var observation = new GestureSpatialObservation(
+            "right-hand", 100, "player", new Vector3(0.1f, 0f, 0f), 0.95d, GestureTrackingState.Tracked);
+        Assert.Equal(
+            SpatialAffordanceStatus.Accepted,
+            composedSpatial.Evaluate(affordance, observation, evaluatedAtNanoseconds: 120).Status);
     }
 
     private static GestureDefinition CreateDefinition()
