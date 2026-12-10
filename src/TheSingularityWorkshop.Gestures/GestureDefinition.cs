@@ -11,7 +11,12 @@ public sealed class GestureDefinition
             throw new ArgumentException("Gesture id must not be empty.", nameof(id));
         ArgumentNullException.ThrowIfNull(keyframes);
         Id = id;
-        Keyframes = Array.AsReadOnly(keyframes.ToArray());
+
+        var keyframeArray = keyframes.ToArray();
+        if (keyframeArray.Any(static keyframe => keyframe is null))
+            throw new ArgumentException("Gesture keyframes must not contain null entries.", nameof(keyframes));
+
+        Keyframes = Array.AsReadOnly(keyframeArray);
         if (Keyframes.Count < 2)
             throw new ArgumentException("A Gesture requires at least two keyframes.", nameof(keyframes));
         if (Keyframes[0].Time != 0d || Keyframes[^1].Time != 1d)
