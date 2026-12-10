@@ -25,10 +25,10 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout development
+      - name: Checkout the exact commit selected for this recovery run
         uses: actions/checkout@v7
         with:
-          ref: development
+          ref: ${{ github.sha }}
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v6
