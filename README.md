@@ -17,7 +17,7 @@ This repository follows the two-branch Sith policy:
 - **`development`** is the active integration branch for current source, dependency integration, builds, tests, and documentation.
 - **`master`** is the release-aligned branch and preserves the last published/released state. It is not the place for ongoing development work.
 
-Keep routine changes on `development`. Promotion to `master`, package publication, and external releases are separate governed actions. Site deployment, where configured, follows this repository's explicit workflow and does not change the roles of the two branches.
+Keep routine changes on `development`. Promotion to `master`, package publication, and external releases are separate governed actions. Successful `development` pushes prepare a reviewable GitHub Pages artifact from the exact tested commit; they do not deploy it. Both the canonical build workflow and the manual recovery workflow require an explicit `deploy: true` dispatch before invoking CiAi deployment. Site deployment does not change the roles of the two branches.
 **Procedural physical action, represented as data and evaluated deterministically.**
 
 **SURPS sourcebooks:** [Browse the Gestures domain catalogue](docs/books/index.md) — procedural evaluation and embodied provider selection.
