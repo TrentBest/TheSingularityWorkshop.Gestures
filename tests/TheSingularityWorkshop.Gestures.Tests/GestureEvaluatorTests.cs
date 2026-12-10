@@ -108,7 +108,7 @@ public sealed class GestureEvaluatorTests
         var exception = Assert.Throws<ArgumentException>(() =>
             new GestureDefinition("invalid", frames));
 
-        Assert.Contains("must not contain null entries", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("must not contain null entries", exception.Message);
     }
 
     [Fact]
