@@ -22,6 +22,17 @@ A learner should be able to:
 
 The studio must never imply that a presentation artifact is an authoritative simulation result.
 
+## Proposed visitor route and current exhibits
+
+This is a technical destination proposal, not canonical StoryBuilder scene data. StoryBuilder must assign the destination identity, placement, characters, scene/beat references, and shared visitor continuity.
+
+1. **Procedure Bench — implemented exhibit.** Open the evaluator-backed [Motion Studio](motion-studio.html) to scrub C#-generated pose samples, inspect named transforms, and compare root channels. The browser presents the generated fixture; it does not execute the .NET evaluator.
+2. **Coordination Floor — implemented illustrative exhibit.** Open the [Marching Cohort Lab](marching-lab.html) to explore stable identity samples and step-boundary cohesion across representative cohort sizes. Its browser sample generator is independent of the C# assembly, and its 100,000-soldier view is capped at 12,000 drawn marks—not a performance benchmark.
+3. **Spatial Acceptance — implemented evidence exhibit.** Open the [Spatial Acceptance Lab](spatial-affordance-lab.html) to inspect captured decisions from the C# evaluator, including wrong-frame, stale-observation, tracking-loss, expiry, and target-boundary cases. The inputs are synthetic test observations, not live MyVR tracking.
+
+**Future Realization Observatory:** a later cross-repository station can compare requested Gesture output with achieved physical state reported by Physics, then show Renderer/Visualize's observer-relative manifestation. That integration is not currently implemented; do not portray the spatial-acceptance exhibit as physical realization or collision evidence.
+
+
 ## Technology ownership and composition
 
 | Workshop technology | Use in the Motion Studio | Boundary |
