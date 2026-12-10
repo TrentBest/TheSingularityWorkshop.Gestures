@@ -32,7 +32,8 @@ This page records the stateless evaluator contract and two implemented coordinat
 | Looping | Not provided. A completed sample stays at the final pose. |
 | Reverse playback | Not provided as a named operation. A caller may sample another timeline only if its own contract defines that meaning. |
 | Cancel | `Cancel()` transitions a playing or paused session to terminal `Cancelled` and preserves the last pose. Higher-level interruption/handoff policy remains host-owned. |
-| Sequence | `GestureSequencePlayback` runs distinct, ready sessions in order and carries unused delta time across boundaries, including multiple steps in one call. |\n| Blend / compose | Pose blending, parallel branches, synchronization barriers, and ownership handoff are not provided. |
+| Sequence | `GestureSequencePlayback` runs distinct, ready sessions in order and carries unused delta time across boundaries, including multiple steps in one call. |
+| Blend / compose | Pose blending, parallel branches, synchronization barriers, and ownership handoff are not provided. |
 | Physics outcome | Not inferred from a sampled pose. Contact, obstruction, grip, force, breakage, and world-state changes require authoritative host/physics observations. |
 
 ## Determinism and validation
