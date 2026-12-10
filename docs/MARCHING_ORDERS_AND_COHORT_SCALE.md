@@ -279,6 +279,14 @@ Gestures currently provides:
 - state-level Evaluate so partial evaluations reuse the same variation state until the host reports a completed step;
 - a crowd-scale BenchmarkDotNet profile with 1k, 10k, 100k, and 1M sample counts.
 
+### Shared cadence and phase contract
+
+The current primitive deliberately has no internal clock. The consuming host owns the authoritative logical step clock and supplies the same procedure definition, elapsed time, and duration to every soldier participating in a shared cadence. Each soldier retains its own immutable `MarchingCohesionState` and stable `GestureVariationSample`; the sample must be derived from stable identity and a declared channel/purpose, never from the current array index or evaluation order.
+
+For one logical step, the host repeatedly calls `state.Evaluate(definition, elapsedSeconds, durationSeconds, sample)` as time advances. Partial evaluations do not mutate state or tighten variation. Only after the host confirms that this soldier's step has completed does it adopt the returned state from `CompleteMarchStep()`. A blocked, interrupted, or physically unrealized step must not be marked complete merely because wall-clock time elapsed. Physics/world observations and command interruption policy remain host-owned.
+
+This is a shared-cadence input contract, not a scheduler, formation controller, or proof that every soldier achieved the requested movement.
+
 These are individual procedure/evaluation building blocks. The benchmark profile has not yet been run for measured results. The fixture's generated samples are test data, not a substitute for the Physics keyed Squirrel3 source. No command hierarchy, army simulation, or population batch engine is implied by these primitives.
 
 ## Evidence ladder
