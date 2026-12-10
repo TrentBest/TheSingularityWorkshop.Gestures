@@ -45,8 +45,8 @@ footer{padding:24px 0 36px;border-top:1px solid var(--line);margin-top:28px}
 <div class="metric"><strong id="count">1,000</strong><span>logical cohort size</span></div>
 <div class="metric"><strong id="drawn">1,000</strong><span>soldiers drawn in browser</span></div>
 <div class="metric"><strong id="steps">0</strong><span>completed march steps</span></div>
-<div class="metric"><strong id="speed">±16%</strong><span>current speed envelope</span></div>
-<div class="metric"><strong id="lateral">±0.35</strong><span>current lateral envelope</span></div>
+<div class="metric"><strong id="speed">±20%</strong><span>current speed envelope</span></div>
+<div class="metric"><strong id="lateral">±0.400</strong><span>current lateral envelope</span></div>
 </div>
 </section>
 <section class="panel">
@@ -58,10 +58,10 @@ footer{padding:24px 0 36px;border-top:1px solid var(--line);margin-top:28px}
 <ul>
 <li>Every soldier has a stable identity-derived speed and lateral sample; no per-frame random noise is introduced.</li>
 <li>All soldiers share the same step clock, while their individual phase reflects their stable speed sample.</li>
-<li>Variation tightens by a factor of 0.8 after completed steps 2, 4, 6, and so on, down to a non-zero floor.</li>
+<li>Variation tightens by a factor of 0.5 after completed steps 2, 4, 6, and so on, down to the configured non-zero floor.</li>
 <li>Changing the cohort size does not change the seed or behavior of an existing soldier identity.</li>
 </ul>
-<p class="notice"><strong>Evidence boundary:</strong> this page is a self-contained browser visualization of the marching-cohesion rule. It does not load or execute the .NET Gestures assembly, Physics, ServerApp, a GPU crowd solver, or a 100,000-agent performance benchmark. For 100,000 logical soldiers, the browser draws a deterministic representative sample capped at 12,000 marks. The production C# contract remains <code>MarchingCohesionProgression</code> and <code>MarchingCohesionState</code>.</p>
+<p class="notice"><strong>Evidence boundary:</strong> this page is a self-contained browser visualization, not execution of the .NET Gestures assembly. Its progression parameters match the executable C# soldier/cohesion fixture: initial speed deviation ±20%, initial lateral offset ±0.400, a 0.5 tightening factor after completed steps 2, 4, 6, and so on, and non-zero floors of ±2.5% and ±0.050. Browser identity samples are generated independently for presentation; they are not the C# evaluator's PRNG stream. The page does not execute Physics, ServerApp, a GPU crowd solver, or a 100,000-agent performance benchmark. For 100,000 logical soldiers, the browser draws a deterministic representative sample capped at 12,000 marks. The production C# contract remains <code>MarchingCohesionProgression</code> and <code>MarchingCohesionState</code>.</p>
 <p>Next integration boundary: a host may optionally provide authoritative world observations or persist an experiment through ServerApp. The Gestures library and this Pages lab remain independently usable without that service.</p>
 </section>
 </main>
@@ -77,11 +77,11 @@ footer{padding:24px 0 36px;border-top:1px solid var(--line);margin-top:28px}
   const resetButton = document.getElementById("reset");
   const STEP_SECONDS = 1.2;
   const MAX_DRAWN = 12000;
-  const TIGHTENING = 0.8;
+  const TIGHTENING = 0.5;
   const MIN_SPEED = 0.025;
   const MIN_LATERAL = 0.05;
-  const INITIAL_SPEED = 0.16;
-  const INITIAL_LATERAL = 0.35;
+  const INITIAL_SPEED = 0.2;
+  const INITIAL_LATERAL = 0.4;
   let count = Number(cohort.value), elapsed = 0, playing = true, lastFrame = 0, lastTime = 0, width = 0, height = 0, dpr = 1;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduceMotion) playing = false;
