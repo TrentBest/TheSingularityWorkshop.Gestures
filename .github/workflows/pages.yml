@@ -5,6 +5,12 @@ on:
   # Pages artifact on successful development pushes; deployment remains a separate,
   # explicitly invoked action through CiAi.
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Set true only when you explicitly authorize publishing this validated Pages artifact."
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -17,9 +23,6 @@ concurrency:
 
 jobs:
   build:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout development
@@ -45,6 +48,7 @@ jobs:
 
 
   deploy:
+    if: ${{ inputs.deploy == true }}
     needs: build
     permissions:
       pages: write
