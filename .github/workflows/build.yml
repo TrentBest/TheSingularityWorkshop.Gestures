@@ -225,17 +225,17 @@ jobs:
   prepare-pages:
     name: Prepare verified Pages artifact
     needs: build-and-test
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy == true && github.ref == 'refs/heads/development' }}
+    if: ${{ github.ref == 'refs/heads/development' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy == true)) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
       pages: write
       id-token: write
     steps:
-      - name: Checkout the tested development commit
+      - name: Checkout the exact commit that passed build-and-test
         uses: actions/checkout@v7
         with:
-          ref: development
+          ref: ${{ github.sha }}
 
       - name: Download generated living visuals from the successful CI run
         uses: actions/download-artifact@v8
