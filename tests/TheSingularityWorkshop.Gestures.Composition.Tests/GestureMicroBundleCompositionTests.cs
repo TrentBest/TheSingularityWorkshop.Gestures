@@ -19,8 +19,8 @@ public sealed class GestureMicroBundleCompositionTests
             RuntimeId: 91001,
             Bundles:
             [
-                new MicroBundleManifestEntry(bundle.Id, bundle.Descriptor.Version),
-                new MicroBundleManifestEntry(spatialBundle.Id, spatialBundle.Descriptor.Version)
+                new MicroBundleManifestEntry(bundle.Descriptor.Id, bundle.Descriptor.Version),
+                new MicroBundleManifestEntry(spatialBundle.Descriptor.Id, spatialBundle.Descriptor.Version)
             ]);
 
         var assembly = new FsmCos(catalog).Execute(manifest);
