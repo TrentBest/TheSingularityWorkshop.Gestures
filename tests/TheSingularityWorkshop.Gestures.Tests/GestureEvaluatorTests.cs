@@ -96,6 +96,22 @@ public sealed class GestureEvaluatorTests
     }
 
     [Fact]
+    public void RejectsNullKeyframeEntries()
+    {
+        var frames = new GestureKeyframe[]
+        {
+            new(0d, new Dictionary<string, PoseTransform>()),
+            null!,
+            new(1d, new Dictionary<string, PoseTransform>())
+        };
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            new GestureDefinition("invalid", frames));
+
+        Assert.Contains("must not contain null entries", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void RejectsNonIncreasingKeyframeTimes()
     {
         var frames = new[]
