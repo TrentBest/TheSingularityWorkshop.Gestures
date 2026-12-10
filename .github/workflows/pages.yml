@@ -1,8 +1,9 @@
 name: Publish Gestures living visuals to GitHub Pages (manual recovery)
 
 on:
-  # Normal development pushes deploy automatically after build-and-test succeeds in build.yml.
-  # Keep this dispatch workflow as an explicit recovery path.
+  # Manual recovery path only. The canonical build workflow prepares a reviewable
+  # Pages artifact on successful development pushes; deployment remains a separate,
+  # explicitly invoked action through CiAi.
   workflow_dispatch:
 
 permissions:
