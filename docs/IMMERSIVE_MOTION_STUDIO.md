@@ -24,6 +24,12 @@ The experience should feel like a place in the Workshop universe—not a website
 - Use Renderer/Visualize or an existing host's real scene contracts where they fit. Do not create a second rendering framework merely to make a demo.
 - The Pages workflow may package and validate the experience artifact. Deployment remains a separate, explicitly authorized action.
 
+## Existing 3D substrate to build on
+
+Visualize already owns a useful spatial reference implementation: [Starbase 01 WebGPU Exterior Survey](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/tree/development/samples/Starbase01/WebGpuRunner). It has deterministic procedural 3D geometry, depth-tested WebGPU rendering, a perspective observer, an arrival camera path, and a bounded first-person hangar walkabout with WASD/arrows. Its README is explicit that this is camera navigation—not Physics locomotion or collision—and that it does not yet connect a live Renderer-selected frame. The [Soldier Field WebGPU runner](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/tree/development/samples/SoldierField/WebGpuRunner) supplies a second useful reference for stable semantic rig-part identities and a 3D actor silhouette.
+
+These are Visualize-owned samples, not Gestures-owned runtime APIs or drop-in dependencies. The correct next step is a bounded cross-repository handoff: agree on the host/scene/frame contract, let Visualize retain rendering and scene manifestation, and let Gestures provide procedure/evaluator data through a small adapter. Do not copy the sample wholesale into Gestures or claim that the current WebGPU runner already animates a Gesture rig.
+
 ## The visitor's spatial journey
 
 The following are technical station roles, not StoryBuilder canon or assigned scene names. StoryBuilder owns the actual scene/beat identities and route.
