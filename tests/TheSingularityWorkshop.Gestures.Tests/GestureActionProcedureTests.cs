@@ -19,10 +19,10 @@ public sealed class GestureActionProcedureTests
 
         Assert.Equal("panel.push", procedure.Id);
         Assert.Equal("1.0", procedure.Version);
-        Assert.Equal(["left", "right"], procedure.Phases.Select(phase => phase.Id));
-        Assert.Equal(["left-hand", "right-hand"], procedure.Phases.Select(phase => phase.EffectorId));
-        Assert.Equal(16_666_667, procedure.SynchronizationGroups[0].MaximumTriggerSkewNanoseconds);
-        Assert.Equal(["left", "right"], procedure.SynchronizationGroups[0].PhaseIds);
+        Assert.Equal(new[] { "left", "right" }, procedure.Phases.Select(phase => phase.Id));
+        Assert.Equal(new[] { "left-hand", "right-hand" }, procedure.Phases.Select(phase => phase.EffectorId));
+        Assert.Equal(16_666_667L, procedure.SynchronizationGroups[0].MaximumTriggerSkewNanoseconds);
+        Assert.Equal(new[] { "left", "right" }, procedure.SynchronizationGroups[0].PhaseIds);
     }
 
     [Fact]
