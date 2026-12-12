@@ -4,6 +4,9 @@
 
 This is the integration blueprint for turning Gestures documentation into an executable motion studio. It deliberately composes existing Workshop technologies instead of cloning their responsibilities inside Gestures.
 
+
+> **Owner correction — 2026-12-12:** this is not a website project. The final Pages artifact must open directly into a full-screen, first-person 3D Motion Studio. The existing HTML labs and 2D canvas replay are legacy evidence surfaces, not the finished visitor experience. StoryBuilder must supply canonical destination/scene/beat records before the technical proposal becomes a story route. See [Immersive Motion Studio](IMMERSIVE_MOTION_STUDIO.md) for the 3D experience contract and acceptance gate.
+
 ## The experience we are building
 
 A learner should be able to:
