@@ -1,0 +1,139 @@
+# Immersive Motion Studio — 3D experience contract
+
+> **Owner direction:** Gestures is never a conventional webpage. GitHub Pages is only a delivery envelope. The product is a spatial, interactive 3D experience in which a visitor learns by acting inside a place.
+
+This document supersedes the old assumption that a collection of HTML labs, cards, and 2D canvases is an acceptable final Pages experience. Those artifacts remain useful as engineering evidence and temporary reference fixtures; they are not the destination.
+
+## Experience identity
+
+**Domain role:** The Motion Studio is where intent becomes a reusable physical procedure, where a procedure can drive an actor, and where requested movement is distinguished from achieved physical outcome.
+
+**Visitor promise:** enter a working motion laboratory, approach a rig, attempt an action, see the system interpret the attempt, inspect the procedure that describes it, and compare the requested motion with the evidence available from the owning systems.
+
+The experience should feel like a place in the Workshop universe—not a website with a 3D model embedded in it.
+
+## Non-negotiable presentation rules
+
+- Start in a full-screen 3D world, not a hero section, card grid, nav bar, or document index.
+- First-person movement is the primary interaction: WASD/arrows to move, mouse to look, click to interact. Provide keyboard-only focus/interaction alternatives and a clear way to release pointer lock.
+- Teach through spatial stations, manipulable rigs, diegetic projections, and consequential experiments. No floating documentation checklist or sequence of “press E on three crew members” gates.
+- Keep essential controls and feedback in a compact diegetic HUD. The HUD supports the world; it is not a webpage layout.
+- Offer reduced-motion and no-audio operation. Voice/SFX can enrich but never gate comprehension.
+- Preserve accessibility: keyboard navigation, visible focus, readable contrast, captions/transcripts for optional voice, and a skip/exit route.
+- Use the shared Workshop scene grammar and story records supplied by StoryBuilder. Do not invent destination IDs, character names, scene IDs, dialogue, or chronology in this repository.
+- Use Renderer/Visualize or an existing host's real scene contracts where they fit. Do not create a second rendering framework merely to make a demo.
+- The Pages workflow may package and validate the experience artifact. Deployment remains a separate, explicitly authorized action.
+
+## The visitor's spatial journey
+
+The following are technical station roles, not StoryBuilder canon or assigned scene names. StoryBuilder owns the actual scene/beat identities and route.
+
+### 1. Intent acquisition chamber
+
+The visitor reaches toward a target, selects an action, or performs a short controller-like gesture. The experience shows the distinction between:
+
+- raw host observation (position, orientation, timestamp, coordinate frame, confidence/tracking quality);
+- interpreted semantic intent (for example, Reach, Grip, Pull, Release);
+- an affordance decision (accepted, rejected, stale, wrong frame, outside target, expired);
+- host policy (whether the intent is permitted to cause an action).
+
+The browser experience can begin with explicitly synthetic input observations. It must label them as synthetic and must not claim live MyVR hand/controller capture. Device acquisition, calibration, coordinate conversion, and session timestamps belong to the host.
+
+**Proof already available:** the spatial-affordance evaluator and its tests cover target shape, effector/frame identity, tracking quality, freshness, timing, expiry, and tolerance. Reuse the actual C#-generated decision fixture where available; do not reimplement the evaluator in JavaScript and call it equivalent.
+
+### 2. Procedure workbench
+
+The visitor assembles a procedure from ordered phases and sees how changing the definition changes the contract:
+
+- phase identity and order;
+- semantic effector and anchor;
+- normalized availability interval;
+- host-defined completion-evidence key;
+- synchronization groups and maximum trigger-time skew.
+
+The immutable GestureActionProcedure definition is implemented and tested. The experience should expose its actual values, validation rules, and serialized evidence—not a fictional live runtime. Host input capture, trigger timestamp comparison, completion/interruption/blocking adjudication, and authorization remain separate work.
+
+### 3. Articulated rig arena
+
+This is the visual centrepiece: at least one humanoid rig and one non-humanoid or mechanism rig, with visible joints, effectors, anchors, and target frames. Visitors select a procedure and see the actor attempt it. A successful teaching sequence should make it obvious that a shared procedure can be applied to different identities and target mechanisms.
+
+**Current implementation boundary:** the existing living evaluator fixture has independently evaluated root, tool, and load transforms. It does not provide a parented skeleton, joint channels, IK, or an ontology-loaded armature. A presentation adapter may use those real samples to drive a clearly labeled demonstration glyph/rig, but any additional joint articulation must be labeled as presentation-only until Gestures owns and tests a real articulated contract. The next technical implementation should define joint identity, parent relationship, local frame, units, target-versus-observed values, and continuity semantics before claiming rig control as a package capability.
+
+### 4. Coordination floor
+
+Show one ideal procedure shared by multiple identities. Let the visitor vary cohort size, stable identity seed, timing tolerance, and variation envelope. Make individual differences visible without turning the population into random noise.
+
+Distinguish three evidence classes in-world:
+- C#-generated/evaluator-backed traces;
+- benchmarked workloads with exact machine, build, and scenario provenance;
+- illustrative browser presentation or representative samples.
+
+The 100,000-actor view must never be described as a 100,000-agent performance result unless the actual benchmark measured that workload.
+
+### 5. Requested-versus-achieved observatory
+
+The core lesson is that a requested procedure is not proof of physical success. The intended final comparison is:
+
+1. requested procedure and evaluated pose;
+2. Physics-owned achieved state;
+3. contact/constraint observations and residual;
+4. host-owned task completion decision;
+5. Renderer-selected observer-relative representation.
+
+Physics is authoritative for physical outcomes. Renderer chooses representation; Visualize manifests it. Until a real Physics handoff is connected and independently tested, this station must be marked as future or use an explicitly synthetic fixture. Never fabricate collision, contact, material response, or achieved-state data.
+
+### 6. Evidence vault
+
+The visitor can inspect the exact definition, input observations, evaluator output, source revision, tests, benchmark provenance, and limitations from inside the world. Evidence is a diegetic projection or instrument, not a link farm. External source links are optional exits, not the primary experience.
+
+## Architecture and domain ownership
+
+| Concern | Owner |
+|---|---|
+| Canon, characters, dialogue, scene/beat order, chronology, destination identity and shared route | StoryBuilder |
+| Procedure definitions, deterministic reference evaluation, validated spatial-affordance decisions, technical evidence | Gestures |
+| Device/session input, tracking, calibration, coordinate/timestamp conversion, authorization and host action policy | Host (for example MyVR / Experience) |
+| Contact, constraints, forces, environmental response, achieved physical state | Physics |
+| Observer context, visibility, fidelity and representation selection | Renderer |
+| Scene/frame manifestation and GPU-facing presentation | Visualize |
+| Semantic controls and accessible HUD | GUI / host |
+| Lesson objectives, teaching progression and assessment | Learning |
+
+No runtime dependency should be introduced merely to display a link or share story metadata. Stable StoryBuilder references are consumed as authored data once the canonical records are supplied.
+
+## Technical delivery sequence
+
+1. **StoryBuilder handoff:** obtain destination ID, canonical scene/beat references, entry/exit links, place context, and approved character/voice records. Until then, the Motion Studio identity and station names remain technical proposals.
+2. **3D shell:** replace the conventional Pages landing surface with a full-screen spatial scene, movement/look controls, spatial stations, interaction ray, compact diegetic HUD, reduced-motion path, and accessible fallback controls.
+3. **Real intent trace:** feed a deterministic synthetic observation fixture through the actual Gestures spatial evaluator and display the exact decision/reason. Keep host-captured observations a later adapter.
+4. **Procedure-to-rig adapter:** define and test the articulated kinematic contract; drive the rig from real evaluated channels. Keep presentation-only animation visibly separate from evaluator output.
+5. **Multi-actor demonstration:** reuse real scheduler/evaluator output, stable identities, and measured cohort workloads.
+6. **Physics handoff:** coordinate with Physics owners and compare requested with achieved state only after the contract and tests exist.
+7. **Renderer/Visualize integration:** use existing observer and scene/frame contracts, with explicit CPU/GPU and presentation provenance.
+8. **Exact-head validation:** browser acceptance, source tests, accessibility checks, fixture parity, Pages artifact assembly, and provenance all pass on the same commit. Only then request explicit deployment authorization.
+
+## Acceptance gate — this is not a webpage
+
+The experience is not ready merely because the HTML validates or Pages uploads an artifact. Review must confirm:
+
+- the first meaningful view is an explorable 3D world;
+- the visitor can move, look, interact, and exit without reading a webpage;
+- at least one intent-to-affordance demonstration uses actual evaluator evidence;
+- the procedure definition and its validation are inspectable;
+- any rig animation clearly identifies evaluator-driven values versus presentation-only articulation;
+- no live device tracking, IK, Physics outcome, GPU evaluation, or StoryBuilder canon is claimed without corresponding implementation evidence;
+- reduced-motion, keyboard-only, readable HUD, and no-audio paths work;
+- the experience uses canonical StoryBuilder destination/scene records when supplied;
+- build/test/artifact evidence refers to the exact candidate commit.
+
+## Current status
+
+- Deterministic CPU pose evaluation and generated transform samples: implemented and tested.
+- Spatial-affordance evaluator and synthetic-observation decision evidence: implemented and tested.
+- Immutable ordered action-procedure definition with synchronization groups: implemented and tested.
+- Host input capture, device mapping, action lifecycle adjudication, articulated joint contract/IK, and Physics achieved-state handoff: not yet implemented as complete Gestures runtime capabilities.
+- Current docs/index.html and docs/motion-studio.html: legacy conventional HTML/2D-canvas evidence surfaces; not accepted as the final visitor experience.
+- StoryBuilder destination identity, scene/beat canon, and route: requested in [StoryBuilder #21](https://github.com/TrentBest/StoryBuilder/issues/21); awaiting canonical response.
+- Pages deployment: not authorized and not performed.
+
+The target is a living 3D laboratory where a visitor learns Gestures by using it—not a web page that tells them what Gestures might eventually do.
