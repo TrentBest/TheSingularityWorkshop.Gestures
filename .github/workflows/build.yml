@@ -266,6 +266,7 @@ jobs:
                   "requestedVersusAchievedExhibit": manifest.get("acceptance", {}).get("requestedVersusAchievedExhibit") is True,
                   "evidenceVault": manifest.get("acceptance", {}).get("evidenceVault") is True,
                   "accessibilityAndReducedMotion": manifest.get("acceptance", {}).get("accessibilityAndReducedMotion") is True,
+                  "noAudioFallback": manifest.get("acceptance", {}).get("noAudioFallback") is True,
                   "storyBuilderReferencesValidated": manifest.get("acceptance", {}).get("storyBuilderReferencesValidated") is True,
               }
               failed = [name for name, passed in checks.items() if not passed]
