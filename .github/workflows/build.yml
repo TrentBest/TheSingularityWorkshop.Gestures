@@ -252,16 +252,19 @@ jobs:
           else:
               manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
               entrypoint = manifest.get("entrypoint", "")
-              entrypoint_path = Path("docs") / entrypoint
+              docs_root = Path("docs").resolve()
+              entrypoint_path = (docs_root / entrypoint).resolve()
               checks = {
                   "experienceType": manifest.get("experienceType") == "immersive-3d",
                   "readiness": manifest.get("readiness") == "ready",
-                  "entrypoint": bool(entrypoint) and entrypoint_path.is_file(),
+                  "entrypoint": bool(entrypoint) and docs_root in entrypoint_path.parents and entrypoint_path.is_file(),
                   "fullScreenSpatialWorld": manifest.get("acceptance", {}).get("fullScreenSpatialWorld") is True,
                   "firstPersonMovementAndLook": manifest.get("acceptance", {}).get("firstPersonMovementAndLook") is True,
                   "intentCaptureExhibit": manifest.get("acceptance", {}).get("intentCaptureExhibit") is True,
                   "procedureAuthoringExhibit": manifest.get("acceptance", {}).get("procedureAuthoringExhibit") is True,
                   "articulatedRigExhibit": manifest.get("acceptance", {}).get("articulatedRigExhibit") is True,
+                  "requestedVersusAchievedExhibit": manifest.get("acceptance", {}).get("requestedVersusAchievedExhibit") is True,
+                  "evidenceVault": manifest.get("acceptance", {}).get("evidenceVault") is True,
                   "accessibilityAndReducedMotion": manifest.get("acceptance", {}).get("accessibilityAndReducedMotion") is True,
                   "storyBuilderReferencesValidated": manifest.get("acceptance", {}).get("storyBuilderReferencesValidated") is True,
               }
@@ -273,7 +276,7 @@ jobs:
                   print(f"Immersive 3D experience ready: docs/{entrypoint}")
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write("ready=" + ("true" if ready else "false") + "\\n")
+              output.write("ready=" + ("true" if ready else "false") + "\n")
 
   prepare-pages:
     name: Prepare verified Pages artifact
