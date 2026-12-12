@@ -31,17 +31,17 @@
 <body>
   <header>
     <img class="moniker" src="https://raw.githubusercontent.com/TrentBest/TheSingularityWorkshop.Renderer/development/docs/assets/moniker.svg" alt="The Singularity Workshop animated moniker">
-    <span class="tag">Development evidence · early alpha</span>
-    <h1>Gestures</h1>
-    <p class="lead">Reusable physical procedures, represented as data and evaluated over time. One intended movement can be shared across many actors; identity, skill, and the environment influence the result without requiring a different gesture for every actor or world.</p>
+    <span class="tag">LEGACY EVIDENCE SURFACE · NOT THE FINAL EXPERIENCE</span>
+    <h1>Gestures — Motion Studio</h1>
+    <p class="lead">The intended destination is a first-person, explorable 3D Motion Studio. This conventional HTML page and its 2D labs are retained only as legacy engineering evidence; they are not an approved Pages experience.</p>
     <p>
-      <a class="tag" href="motion-studio.html">Open the evaluator-backed Motion Studio →</a>
+      <a class="tag" href="IMMERSIVE_MOTION_STUDIO.md">Read the 3D experience contract →</a>
       <a class="tag" href="spatial-affordance-lab.html">Open the Spatial Acceptance Lab →</a>
       <a class="tag" href="marching-lab.html">Open the interactive Marching Cohort Lab →</a>
       <a class="tag" href="skill-distribution-demo.html">Explore skill distributions →</a>
       <a class="tag" href="LEARNING_LAB.md">Follow the learning path →</a>
     </p>
-    <div class="status"><strong>What works today:</strong> deterministic CPU reference evaluation, authored keyframe interpolation, bounded identity variation, sequence/playback foundations, and selected crowd scheduling/baking experiments. <strong>What is still research:</strong> production articulated IK, GPU-scale pose evaluation, fully coupled environmental locomotion, and the 100k marching benchmark.</div>
+    <div class="status"><strong>Publication gate:</strong> Pages packaging is disabled until the immersive 3D experience, accessibility path, technical exhibits, and StoryBuilder references pass the acceptance manifest. <strong>What works today:</strong> deterministic CPU reference evaluation, authored keyframe interpolation, bounded identity variation, sequence/playback foundations, and selected crowd scheduling/baking experiments. <strong>What is still research:</strong> production articulated IK, GPU-scale pose evaluation, fully coupled environmental locomotion, and the 100k marching benchmark.</div>
   </header>
   <main>
     <section class="grid">
@@ -110,7 +110,7 @@
         <li><strong>Benchmarked:</strong> measured on a stated workload and environment.</li>
         <li><strong>Cross-validated:</strong> compared against an independent analytical or trusted reference.</li>
       </ul>
-      <p>For reproducible proof, inspect the <a href="https://github.com/TrentBest/TheSingularityWorkshop.Gestures/actions/workflows/build.yml">build, test, and artifact workflow</a>, the <a href="https://github.com/TrentBest/TheSingularityWorkshop.Gestures/blob/development/src/TheSingularityWorkshop.Gestures/GestureEvaluator.cs">CPU evaluator</a>, and its <a href="https://github.com/TrentBest/TheSingularityWorkshop.Gestures/tree/development/tests/TheSingularityWorkshop.Gestures.Tests">automated tests</a>. A successful <code>development</code> push prepares a Pages artifact from the exact tested commit; deployment through CiAi requires a separate manual <code>deploy=true</code> dispatch. NuGet publication is independently gated by <code>publish=true</code>.</p>
+      <p>For reproducible proof, inspect the <a href="https://github.com/TrentBest/TheSingularityWorkshop.Gestures/actions/workflows/build.yml">build, test, and artifact workflow</a>, the <a href="https://github.com/TrentBest/TheSingularityWorkshop.Gestures/blob/development/src/TheSingularityWorkshop.Gestures/GestureEvaluator.cs">CPU evaluator</a>, and its <a href="https://github.com/TrentBest/TheSingularityWorkshop.Gestures/tree/development/tests/TheSingularityWorkshop.Gestures.Tests">automated tests</a>. A successful <code>development</code> push prepares no Pages artifact unless <code>docs/experience-manifest.json</code> marks the full-screen 3D experience ready and every acceptance check passes. The manual recovery workflow enforces the same gate. Deployment through CiAi still requires a separate manual <code>deploy=true</code> dispatch. NuGet publication is independently gated by <code>publish=true</code>.</p>
       <p>See the <a href="https://github.com/TrentBest/TheSingularityWorkshop.Gestures">repository</a> for source, tests, benchmarks, and the full documentation.</p>
     </section>
   </main>
