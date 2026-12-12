@@ -222,10 +222,63 @@ jobs:
       - name: Publish package to NuGet.org
         run: dotnet nuget push "./artifacts/*.nupkg" --source "https://api.nuget.org/v3/index.json" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --skip-duplicate
 
-  prepare-pages:
-    name: Prepare verified Pages artifact
+  pages-readiness:
+    name: Require immersive 3D experience before Pages packaging
     needs: build-and-test
     if: ${{ github.ref == 'refs/heads/development' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy == true)) }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      ready: ${{ steps.gate.outputs.ready }}
+    steps:
+      - name: Checkout the exact tested commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Fail closed until the full-screen 3D experience is implemented
+        id: gate
+        shell: python
+        run: |
+          import json
+          import os
+          from pathlib import Path
+
+          manifest_path = Path("docs/experience-manifest.json")
+          if not manifest_path.is_file():
+              print("Pages packaging skipped: docs/experience-manifest.json is missing.")
+              ready = False
+          else:
+              manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+              entrypoint = manifest.get("entrypoint", "")
+              entrypoint_path = Path("docs") / entrypoint
+              checks = {
+                  "experienceType": manifest.get("experienceType") == "immersive-3d",
+                  "readiness": manifest.get("readiness") == "ready",
+                  "entrypoint": bool(entrypoint) and entrypoint_path.is_file(),
+                  "fullScreenSpatialWorld": manifest.get("acceptance", {}).get("fullScreenSpatialWorld") is True,
+                  "firstPersonMovementAndLook": manifest.get("acceptance", {}).get("firstPersonMovementAndLook") is True,
+                  "intentCaptureExhibit": manifest.get("acceptance", {}).get("intentCaptureExhibit") is True,
+                  "procedureAuthoringExhibit": manifest.get("acceptance", {}).get("procedureAuthoringExhibit") is True,
+                  "articulatedRigExhibit": manifest.get("acceptance", {}).get("articulatedRigExhibit") is True,
+                  "accessibilityAndReducedMotion": manifest.get("acceptance", {}).get("accessibilityAndReducedMotion") is True,
+                  "storyBuilderReferencesValidated": manifest.get("acceptance", {}).get("storyBuilderReferencesValidated") is True,
+              }
+              failed = [name for name, passed in checks.items() if not passed]
+              ready = not failed
+              if failed:
+                  print("Pages packaging skipped; immersive experience acceptance is incomplete: " + ", ".join(failed))
+              else:
+                  print(f"Immersive 3D experience ready: docs/{entrypoint}")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("ready=" + ("true" if ready else "false") + "\\n")
+
+  prepare-pages:
+    name: Prepare verified Pages artifact
+    needs: [build-and-test, pages-readiness]
+    if: ${{ needs.pages-readiness.outputs.ready == 'true' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
