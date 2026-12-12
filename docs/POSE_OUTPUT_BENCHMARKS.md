@@ -78,6 +78,24 @@ Treat results as a gate, not a foregone conclusion:
 
 No production optimization is claimed until the workflow has produced benchmark evidence and correctness has been established.
 
+### Latest prepared-evaluation measurements — 2026-12-12
+
+Exact benchmark source: [commit 22f6e24](https://github.com/TrentBest/TheSingularityWorkshop.Gestures/commit/22f6e24c2a9d169a40df4635c26d531e79d9501f). [Benchmark run #48948264685](https://github.com/TrentBest/TheSingularityWorkshop.Gestures/actions/runs/48948264685) completed successfully: 36 measurements, correctness validation before timing, and raw report/provenance uploaded as [artifact 16605469824](https://github.com/TrentBest/TheSingularityWorkshop.Gestures/actions/runs/48948264685/artifacts/16605469824) (SHA-256 `329d10affada43481f71f2b43a1d60b6b8a5c60ec7cd842562e01544a10700c5`).
+
+Representative 10,000-agent results:
+
+| Transforms | Keyframes | Existing immutable evaluator | Prepared prototype | Speedup | Managed allocation: existing → prepared |
+|---:|---:|---:|---:|---:|---:|
+| 6 | 2 | 7.106 ms | 1.504 ms | 4.72x | 8,160,000 B → 0 B |
+| 12 | 4 | 19.176 ms | 3.105 ms | 6.17x | 24,880,023 B → 0 B |
+| 24 | 8 | 37.519 ms | 6.078 ms | 6.17x | 46,480,053 B → 0 B |
+
+The prepared path writes to per-agent dictionaries allocated in global setup; zero bytes means zero managed allocation in the timed method, not zero memory use or zero preparation cost. The prepared implementation remains nested inside the benchmark project and is not a production API or a package optimization. Its global setup compares every agent against the immutable evaluator across seven elapsed-time samples (including segment boundaries and clamped endpoints) before allowing the benchmark to run.
+
+Environment: Ubuntu 24.04.5 LTS, Intel Xeon 6975P-C (one CPU allocation, two physical/four logical cores), .NET SDK 10.0.405, .NET 10.0.16, x64 RyuJIT AVX-512, BenchmarkDotNet 0.14.0, Release. BenchmarkDotNet reported multimodal distributions and removed outliers for some baseline cases; treat these as workload/runner-specific measurements, not desktop guarantees. The full 36-case raw output and machine/runtime provenance are in the artifact.
+
+This is strong evidence to continue the prepared-execution investigation, not permission to replace the production evaluator. Next gate: move the prepared plan into a separately reviewable prototype or internal implementation slice, preserve parity over the full golden-vector corpus, measure preparation cost separately, and run end-to-end tests before any public API decision.
+
 ## Scope boundary
 
 This report records measured benchmark evidence and the adopted performance policy. It does not claim a production optimization, GPU evaluator, articulated rig solver, Physics integration, or population batch engine.
