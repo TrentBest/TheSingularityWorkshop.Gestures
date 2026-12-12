@@ -23,6 +23,8 @@
     "articulatedRigExhibit": false,
     "requestedVersusAchievedExhibit": false,
     "accessibilityAndReducedMotion": false,
-    "storyBuilderReferencesValidated": false
+    "storyBuilderReferencesValidated": false,
+    "evidenceVault": false,
+    "noAudioFallback": false
   }
 }
