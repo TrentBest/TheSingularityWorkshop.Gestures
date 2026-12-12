@@ -45,7 +45,7 @@ public sealed class GestureActionProcedureTests
         groups.Clear();
 
         Assert.Equal(2, procedure.Phases.Count);
-        Assert.Equal(1, procedure.SynchronizationGroups.Count);
+        Assert.Single(procedure.SynchronizationGroups);
         Assert.Equal(2, procedure.SynchronizationGroups[0].PhaseIds.Count);
     }
 
