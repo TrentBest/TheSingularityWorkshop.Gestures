@@ -30,6 +30,39 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
+      - name: Refuse recovery packaging until the immersive 3D experience is accepted
+        shell: python
+        run: |
+          import json
+          from pathlib import Path
+
+          manifest_path = Path("docs/experience-manifest.json")
+          if not manifest_path.is_file():
+              raise SystemExit("Refusing Pages packaging: immersive experience manifest is missing.")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          entrypoint = manifest.get("entrypoint", "")
+          docs_root = Path("docs").resolve()
+          entrypoint_path = (docs_root / entrypoint).resolve()
+          acceptance = manifest.get("acceptance", {})
+          required = [
+              manifest.get("experienceType") == "immersive-3d",
+              manifest.get("readiness") == "ready",
+              bool(entrypoint) and docs_root in entrypoint_path.parents and entrypoint_path.is_file(),
+              acceptance.get("fullScreenSpatialWorld") is True,
+              acceptance.get("firstPersonMovementAndLook") is True,
+              acceptance.get("intentCaptureExhibit") is True,
+              acceptance.get("procedureAuthoringExhibit") is True,
+              acceptance.get("articulatedRigExhibit") is True,
+              acceptance.get("requestedVersusAchievedExhibit") is True,
+              acceptance.get("evidenceVault") is True,
+              acceptance.get("accessibilityAndReducedMotion") is True,
+              acceptance.get("noAudioFallback") is True,
+              acceptance.get("storyBuilderReferencesValidated") is True,
+          ]
+          if not all(required):
+              raise SystemExit("Refusing Pages packaging/deployment: the full-screen 3D experience and StoryBuilder handoff are not accepted.")
+          print(f"Immersive 3D experience accepted: docs/{entrypoint}")
+
       - name: Set up .NET
         uses: actions/setup-dotnet@v6
         with:
