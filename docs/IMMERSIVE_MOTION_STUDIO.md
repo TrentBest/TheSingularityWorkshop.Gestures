@@ -141,5 +141,7 @@ The experience is not ready merely because the HTML validates or Pages uploads a
 - Current docs/index.html and docs/motion-studio.html: legacy conventional HTML/2D-canvas evidence surfaces; not accepted as the final visitor experience.
 - StoryBuilder destination identity, scene/beat canon, and route: requested in [StoryBuilder #21](https://github.com/TrentBest/StoryBuilder/issues/21); awaiting canonical response.
 - Pages deployment: not authorized and not performed.
+- Publication manifest: [docs/experience-manifest.json](experience-manifest.json) remains `readiness: planned`. The normal and manual recovery workflows both fail closed; they will not assemble or deploy the legacy HTML site.
+- Gate evidence: [CI run #49025742251](https://github.com/TrentBest/TheSingularityWorkshop.Gestures/actions/runs/49025742251) passed build/tests/package creation and generated-evidence checks at source commit `d914c4e`. The Pages-readiness job succeeded but correctly reported missing 3D/acceptance criteria; Pages artifact preparation, deployment, and NuGet publication were skipped. The branch's later changes are generated Sith Policy evidence only.
 
 The target is a living 3D laboratory where a visitor learns Gestures by using it—not a web page that tells them what Gestures might eventually do.
