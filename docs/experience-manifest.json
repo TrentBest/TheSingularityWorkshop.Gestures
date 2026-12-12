@@ -1,0 +1,28 @@
+{
+  "schema": "gestures.pages-experience.v1",
+  "experienceId": "gestures.motion-studio",
+  "experienceType": "immersive-3d",
+  "readiness": "planned",
+  "entrypoint": "immersive-motion-studio.html",
+  "delivery": {
+    "host": "github-pages",
+    "hostIsDeliveryOnly": true,
+    "deploymentRequiresExplicitAuthorization": true
+  },
+  "storyBuilder": {
+    "coordinationIssue": "https://github.com/TrentBest/StoryBuilder/issues/21",
+    "canonicalDestinationId": null,
+    "sceneBeatReferences": [],
+    "status": "awaiting-canon"
+  },
+  "acceptance": {
+    "fullScreenSpatialWorld": false,
+    "firstPersonMovementAndLook": false,
+    "intentCaptureExhibit": false,
+    "procedureAuthoringExhibit": false,
+    "articulatedRigExhibit": false,
+    "requestedVersusAchievedExhibit": false,
+    "accessibilityAndReducedMotion": false,
+    "storyBuilderReferencesValidated": false
+  }
+}
