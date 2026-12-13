@@ -43,6 +43,21 @@ This is the first connected kinematic control loop. The companion contact-inform
 
 The tests cover speed-limited progress, convergence to a reachable target, honest reporting of an unreachable target, world-anchor translation, invalid input, hierarchy validation, and rejection of solver/hinge limit mismatches.
 
+## Versioned planar armature action and observation envelope
+
+`PlanarArmatureDefinition` and `StatefulPlanarArmature` add a small, deterministic, two-link CPU reference with stable scenario, joint, link, and end-effector identities. This is a concrete action/observation envelope around the planar prototype; it is not a general rig interchange format.
+
+- The immutable definition validates non-empty, distinct identities; finite root anchor; positive link lengths; ordered finite joint limits; initial angles inside those limits; and non-negative finite angular speed budgets.
+- `Reset(episodeId, seed)` starts a reproducible episode at the configured initial conditions and step zero.
+- `PlanarArmatureAction` is versioned and bound to the active episode and exact expected step. Its currently supported mode is `JointAngleTargets`.
+- `Advance` validates the complete action envelope and both speed budgets before either hinge mutates, clamps accepted targets to each joint's legal range, advances the retained hinges within their speed budgets, and incrementally evaluates the hierarchy.
+- `PlanarArmatureStepResult` preserves the original requested action, accepted targets, per-hinge transition results, delta time, and resulting observation separately.
+- `PlanarArmatureObservation` reports contract version, scenario/episode/seed/step identity, root anchor, stable joint and end-effector IDs, current angles and limits, and the measured end-effector position.
+
+The observation deliberately does not claim velocity, force, contact, collision, support, or physical actuation. The seed is retained as episode provenance; this two-link fixture does not currently use it to randomize joint behavior. The step index and episode binding reject stale, cross-episode, or out-of-order actions. Tests cover reset identity, requested-versus-accepted-versus-achieved values, invalid-envelope rejection without mutation, overflow preflight across both joints, and deterministic replay after reset.
+
+This is a stronger demonstrable rig-control primitive than independent transform sampling, but it remains strictly planar and two-link. It does not yet supply a general 3D hierarchy, arbitrary joint types, parent-frame metadata for interchange, a full articulated pose buffer, retargeting, GPU execution, or Physics-owned outcomes.
+
 ## Contact-informed target selection
 
 `StatefulPlanarIkRecoveryController` connects the existing contact policy and caller-owned `IContactRecoveryTargetSelector` to the stateful planar IK loop. For each externally supplied observation, it derives a recovery intent, asks the selector for a replacement target when needed, and advances the kinematic controller only when a usable target is available. Supported contact retains the current target; slipping and unsupported contact delegate alternative-target choice to the domain selector. Missing/unknown observations and failed or non-finite target selections produce no kinematic step and do not replace the current target.
