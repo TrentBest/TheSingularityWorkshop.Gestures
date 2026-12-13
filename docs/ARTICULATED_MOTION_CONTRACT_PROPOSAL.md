@@ -42,7 +42,7 @@ This split is a working hypothesis to test, not a new runtime API.
 
 1. **No universal humanoid bone list.** Names such as `hips`, `left_hand`, or `tail_03` are examples, not required vocabulary.
 2. **Stable identity before semantic convenience.** The current ordinal string keys are exact identifiers. If aliases, semantic tags, or standardized joint roles are added, their matching and conflict rules must be explicit.
-3. **Local-space meaning must be explicit.** Current data is documented as local transforms, but the model does not yet carry a hierarchy with which to compute world transforms. Do not imply world-space guarantees.
+3. **Local-space meaning must be explicit.** The base `GestureEvaluator` still samples named local transforms and does not itself carry a target hierarchy. A separate planar research prototype (`StatefulJointNode`) composes parent/child links and computes world-space endpoints, with `StatefulPlanarArmature` providing a versioned two-link action/observation envelope. These prototypes do not establish a general 3D rig contract and do not change `EvaluatedPose` into world-space output. Do not imply world-space guarantees for the base evaluator.
 4. **Missing data is not structural mutation.** The existing hold behavior must remain explicit. Removing a target joint or changing topology needs a separate, deliberate contract.
 5. **Adapters are allowed; silent retargeting is not.** A consumer may map or convert data, but should be able to report missing, ambiguous, or incompatible targets.
 6. **Optional capabilities stay optional.** IK, constraints, physics, retargeting, serialization, and GPU packing must not become hidden prerequisites of the base model.
