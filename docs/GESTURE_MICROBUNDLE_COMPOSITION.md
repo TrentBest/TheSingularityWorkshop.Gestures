@@ -1,6 +1,6 @@
 # Gesture and Magic MicroBundle Composition Blueprint
 
-> **Status: two executable adapters and an FSM_COS composition acceptance test are implemented on development; exact-head CI is pending.** The adapters wrap deterministic procedure evaluation and spatial-affordance acceptance through the published MicroBundleDomain 1.0.1 runtime contract. They are not published Gestures packages or portable ontology artifacts, and the magic-school Experience is not implemented.
+> **Status: two executable adapters and the FSM_COS composition acceptance test are implemented and passed exact-head CI.** [Build/test/package workflow #49194030099](https://github.com/TrentBest/TheSingularityWorkshop.Gestures/actions/runs/49194030099) passed on `4d2de9ede9231c3dff2ae2d13dc5a7dc712db611`. The solution test step includes this separate integration project against published FSM_COS 0.1.0-alpha.6, and the workflow separately compiles the adapter against pinned MicroBundleDomain development source. This does not verify portable ontology composition or publish a Gestures package. The adapters wrap deterministic procedure evaluation and spatial-affordance acceptance through the published MicroBundleDomain 1.0.1 runtime contract. They are not published Gestures packages or portable ontology artifacts, and the magic-school Experience is not implemented.
 
 ## The design rule
 
