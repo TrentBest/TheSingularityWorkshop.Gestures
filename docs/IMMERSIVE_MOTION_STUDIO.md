@@ -14,6 +14,8 @@ The experience should feel like a place in the Workshop universe—not a website
 
 ## Non-negotiable presentation rules
 
+- **Technology sovereignty:** this experience must use only the Workshop-owned rendering, visualization, host, interaction, and domain path. GitHub and the owner's OpenClaw are the only permitted external platforms/services. Three.js and all third-party scene/rendering engines are prohibited. See the [Technology Sovereignty Policy](TECHNOLOGY_POLICY.md); a browser target is not permission to import a web engine.
+
 - Start in a full-screen 3D world, not a hero section, card grid, nav bar, or document index.
 - First-person movement is the primary interaction: WASD/arrows to move, mouse to look, click to interact. Provide keyboard-only focus/interaction alternatives and a clear way to release pointer lock.
 - Teach through spatial stations, manipulable rigs, diegetic projections, and consequential experiments. No floating documentation checklist or sequence of “press E on three crew members” gates.
