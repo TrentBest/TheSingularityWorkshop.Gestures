@@ -32,6 +32,8 @@ Visualize already owns a useful spatial reference implementation: [Starbase 01 W
 
 These are Visualize-owned samples, not Gestures-owned runtime APIs or drop-in dependencies. The correct next step is a bounded cross-repository handoff: agree on the host/scene/frame contract, let Visualize retain rendering and scene manifestation, and let Gestures provide procedure/evaluator data through a small adapter. Do not copy the sample wholesale into Gestures or claim that the current WebGPU runner already animates a Gesture rig.
 
+Visualize has also advanced a separate, real exporter-to-browser seam: the C# `VisualizerFrameSubmissionExporter` emits the versioned `visualize.browser-submission.v1` envelope; the Visualize-owned browser decoder validates it into an immutable snapshot; and the WebGPU backend consumes that snapshot. The current backend is intentionally narrow: one indexed, non-instanced draw, with a host-supplied device/context. It does not yet demonstrate depth-tested multi-command scene composition, retained-image payload resolution, scene replacement/resource lifecycle, or the Motion Studio's first-person host. The shared provider increment is tracked in [Visualize #62](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/issues/62), with the generic consumer contract in [Visualize #61](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/issues/61). Gestures will pin and consume the provider's exact published contract rather than copy its runner or create a parallel backend.
+
 ## The visitor's spatial journey
 
 The following are technical station roles, not StoryBuilder canon or assigned scene names. StoryBuilder owns the actual scene/beat identities and route.
