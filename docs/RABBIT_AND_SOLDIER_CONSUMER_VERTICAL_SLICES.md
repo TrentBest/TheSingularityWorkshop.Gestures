@@ -70,15 +70,14 @@ FSM_API remains the authority for rabbit and per-part behavioral state. Gestures
 
 ## Soldier vertical slice
 
-The existing `soldier.tactical-advance` fixture is a small, rig-independent example with root/pelvis, feet, hands and weapon-support/control anchors. It proves named-transform interpolation and deterministic evaluation; it is not a complete soldier controller or tactical movement model.
+The public `SoldierGestureCatalog` now exposes `soldier.tactical-advance`, `soldier.march`, `soldier.controlled-halt`, and `soldier.salute`. The tactical-advance procedure includes provider-defined weapon-support/control anchors. The catalog and tests prove reusable named-transform procedures and deterministic seeded variation; they are not a complete soldier controller, tactical movement model, or formation solver.
 
-Extend this fixture incrementally into reusable procedure examples:
+Extend the catalog incrementally into reusable procedure examples:
 
-- tactical advance / controlled halt;
-- fall-in, march and halt cues;
-- salute / acknowledge;
+- fall-in, formation entry/exit, and halt cues as motion procedures only;
 - paired hand placement and synchronized interaction;
 - equipment handling with provider-owned anchors;
+- kneel, take cover, recover to standing, and other non-locomotion procedures;
 - explicit pause, cancel and interruption boundaries.
 
 Keep formation membership, orders, tactical choice, soldier qualification, weapon state, hit resolution and mission consequences in raWWar / the consuming Experience. Gestures supplies reusable procedure data and evaluation only. A procedure may expose expected phases and evidence keys, but the host decides whether required evidence exists and whether the action is authorized or successful.
