@@ -41,32 +41,36 @@ Use the actual rabbit asset and adapter to validate the mapping. The following n
 
 The adapter must report missing, duplicate, ambiguous or unsupported mappings. Do not silently drop required transforms or infer a universal parent hierarchy from names.
 
-### Required procedures
+### Implemented procedure repertoire
 
-1. **Rest / crouch:** compact body profile with gathered hindquarters and a stable low centre.
-2. **Listen / alert:** head response plus independently evaluated left/right ear aim; ear motion may lead or lag head motion.
-3. **Hop:** gathered crouch → hindlimb compression → hindlimb-driven launch and forequarter fold → airborne tuck with hind feet trailing/folding under → forepaw-first contact request → hindquarters follow-through and absorption request → low crouch settle.
-4. **Sniff / graze / chew:** distinct head, neck and jaw rhythms rather than a generic bob.
-5. **Groom:** localized paw/head/body sequence.
-6. **Foot-thump / alarm:** a distinct alarm procedure; physical ground impulse remains Physics-owned.
-7. **Evasive bound:** faster, stronger variant of the rabbit-specific bound, not a four-beat dog run.
+The public `RabbitGestureCatalog` now exposes nine executable, engine-neutral procedures:
 
-The first implementation slice is rest, listening and one complete hop cycle. Add the remaining repertoire after the first slice is validated against the actual model.
+1. **Rest / crouch** — settled body with subtle chest/spine breathing and independent ear adjustments.
+2. **Listen** — stable posture with separately expressive left/right ears.
+3. **Sniff** — cautious head/nose extension and recovery.
+4. **Graze** — head-down feeding posture with jaw/chew motion and scanning ears.
+5. **Groom** — seated self-care with alternating forepaw-to-muzzle strokes.
+6. **Startle** — brief freeze/raise response with independent ear elevation.
+7. **Hop** — gather, hindlimb launch, airborne tuck, forepaw-first contact request, and settle.
+8. **Flee** — stronger hindquarter gather and evasive bound with a compact airborne phase.
+9. **Dig** — one alternating forepaw stroke: brace, reach, rake, release, and reset.
+
+These are procedure definitions and evaluated named local transforms, not a behavioural decision engine. The Bunnies/FSM_API consumer decides which procedure is active and when it starts, repeats, pauses, resumes, or is interrupted. Foot-thump remains a proposed additional procedure; any actual ground impulse is Physics-owned.
 
 ### Rabbit tests and evidence
 
-- Stable, consumer-local transform identifiers and explicit adapter mapping diagnostics.
-- Keyframe ordering and complete-cycle coverage.
-- Continuity checks at phase boundaries; bounded local translation/rotation excursions.
-- Hindlimb launch and forepaw-first contact are explicit authored phases, not inferred from a generic leg cycle.
-- Independent ear response is observable in the listening procedure.
-- Stable identity-derived variation; same identity/seed/procedure reproduces the same samples.
-- Reordered population evaluation preserves per-identity output.
-- Compact observer-tier projection preserves identity and phase; it is a presentation projection, not a different behavioral state.
-- Record scalar reference output, allocations, latency and fidelity before proposing batching or GPU work.
-- Keep contact, balance, impulse and achieved root movement explicitly outside evaluator assertions.
+- Catalog identity tests cover all nine public procedure IDs.
+- Rest/graze tests distinguish settled-root breathing from jaw/chew motion and preserve independent ear output.
+- Sniff/groom tests distinguish nose investigation and alternating forepaw self-care.
+- Startle/flee tests check alert ear elevation, hindlimb gather, and airborne root/forepaw relationships.
+- Continuity tests sample immediately before and after every internal authored boundary for the six newly added micro-behaviours.
+- Existing hop/dig tests retain hindlimb launch, forepaw-first contact request, alternating dig stroke, and phase continuity coverage.
+- Stable identity-derived variation remains deterministic and bounded; population-order independence is separately tested in the Bunnies consumer adapter.
+- Keep contact, balance, impulse, excavation, and achieved root movement explicitly outside evaluator assertions.
 
-FSM_API remains the authority for rabbit and per-part behavioral state. Gestures evaluates the procedure selected from those states. The Bunnies consumer supplies the mapping and drives progression.
+Remaining validation is consumer-side: map the named channels to the actual Bunnies asset, report unsupported/ambiguous channels, and verify the shared pose path against the consumer's FSM_API-owned behaviour state.
+
+FSM_API remains the authority for rabbit and per-part behavioural state. Gestures evaluates the procedure selected from those states. The Bunnies consumer supplies the mapping and drives progression.
 
 ## Soldier vertical slice
 
