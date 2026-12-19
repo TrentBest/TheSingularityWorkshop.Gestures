@@ -17,7 +17,8 @@ This index follows the shared [FSM_COS Documentation Standard](https://github.co
 - [Inverse Kinematics Theory](INVERSE_KINEMATICS_THEORY.md) — research model and solver boundaries.
 - [Stateful IK Theory](STATEFUL_IK_THEORY.md) — stateful joint/constraint research.
 - [Gesture Evaluation Lifecycle](GESTURE_EVALUATION_LIFECYCLE.md) — evaluation and playback lifecycle semantics.
-- [Learning Guide](LEARNING_GUIDE.md) — guided reader path and exercises.
+- [Course and Textbook Blueprint](GESTURES_COURSE_AND_TEXTBOOK_BLUEPRINT.md) — modular learning path and teaching plan.
+- [Teacher Guide](TEACHER_GUIDE.md) — teaching support and exercises.
 
 ## 03 — How: architecture and contracts
 
@@ -33,7 +34,7 @@ This index follows the shared [FSM_COS Documentation Standard](https://github.co
 
 ## 04 — See it in a minute: examples and evidence
 
-- [Gallery](GALLERY.md) — curated visual evidence and reproduction links.
+- [Legacy Evidence Page](index.html) — current HTML/2D evidence surface, explicitly not the final immersive destination.
 - [Living Motion Documentation](LIVING_MOTION_DOCUMENTATION.md) — generated reference motion.
 - [Rabbit Articulated Gesture Fixture](RABBIT_ARTICULATED_GESTURE_FIXTURE.md) — evaluator fixture and its strict limits.
 - [Feline Articulated Gesture Fixture](FELINE_ARTICULATED_GESTURE_FIXTURE.md) — quadruped fixture.
