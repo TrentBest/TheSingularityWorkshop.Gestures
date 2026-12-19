@@ -3,7 +3,6 @@
 # ✳️ 00 The Singularity Workshop — Gestures
 
 [![Build](https://github.com/TrentBest/TheSingularityWorkshop.Gestures/actions/workflows/build.yml/badge.svg?branch=development)](https://github.com/TrentBest/TheSingularityWorkshop.Gestures/actions/workflows/build.yml)
-[![Coverage](https://img.shields.io/codecov/c/github/TrentBest/TheSingularityWorkshop.Gestures/development?style=flat-square&logo=codecov)](https://codecov.io/gh/TrentBest/TheSingularityWorkshop.Gestures/branch/development)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ![](docs/assets/dividers/star-gold.svg)
