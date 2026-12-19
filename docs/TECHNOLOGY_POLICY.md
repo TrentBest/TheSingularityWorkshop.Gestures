@@ -2,7 +2,7 @@
 
 ## 01 — What this policy governs
 
-This repository is part of The Singularity Workshop. Its product architecture is built from Workshop-owned technology. GitHub and the owner's OpenClaw system are the only permitted external platforms/services. This is a repository-level implementation constraint, not a preference about visual style.
+This repository is part of The Singularity Workshop. Its product architecture is built from Workshop-owned technology. GitHub and the owner's OpenClaw system are the permitted external platforms for product delivery and orchestration. **Codecov is an explicitly approved optional exception for test-coverage reporting** where a repository already uses it; it is not a product/runtime dependency and must not be forced across every repository. This is a repository-level implementation constraint, not a preference about visual style.
 
 **Three.js is not an approved dependency.** No source, workflow, Pages exhibit, tutorial, generated artifact, or downstream integration may add Three.js directly, load it from a CDN, or require another repository to install it.
 
@@ -76,7 +76,7 @@ A Pages artifact is not approved merely because it builds. It must use the owned
 
 ## Current repository audit notes
 
-- The Gestures build workflow previously uploaded Cobertura coverage to Codecov. That external service integration and its README badge have been removed; coverage is now retained as a GitHub Actions artifact.
+- The Gestures build workflow retains Cobertura coverage as a GitHub Actions artifact and may also upload it to the owner's approved Codecov project. Codecov is optional reporting, not a product dependency.
 - The core Gestures project targets .NET 10 and has no direct package references. The MicroBundles adapter references the Workshop-owned MicroBundleDomain package (1.0.1) and supports an explicit repository-source build path.
 - The current documentation SVGs are native SVG assets; their provenance labels distinguish native SVG from actual GUI.SVG usage. SVG markup is not a third-party rendering engine.
 - The Pages experience contract explicitly requires the Workshop Visualize/Renderer path and prohibits creating a second rendering framework. The current conventional HTML/2D exhibits are documented as legacy evidence surfaces, not the final experience.
