@@ -138,7 +138,7 @@ The experience is not ready merely because the HTML validates or Pages uploads a
 
 ## Current status
 
-- Deterministic CPU pose evaluation and generated transform samples: implemented and tested.
+- Deterministic CPU pose evaluation and generated transform samples: implemented and tested.\n- Deterministic per-track tempo/phase/amplitude envelopes and bounded pose/trail trace sampling: implemented with dedicated tests; CI evidence for the newest commits is pending.
 - Spatial-affordance evaluator and synthetic-observation decision evidence: implemented and tested.
 - Immutable ordered action-procedure definition with synchronization groups: implemented and tested.
 - Host input capture, device mapping, action lifecycle adjudication, articulated joint contract/IK, and Physics achieved-state handoff: not yet implemented as complete Gestures runtime capabilities.
