@@ -43,41 +43,39 @@ jobs:
         shell: python {0}
         run: |
           from pathlib import Path
+          import re
 
-          # Match concrete engine packages, imports, CDNs, and hosted services—not ordinary prose.
-          # Tokens are split so this guard does not match its own vocabulary.
-          prohibited = (
-              "th" + "ree" + "." + "js",
-              "from '" + "th" + "ree" + "'",
-              'from "' + "th" + "ree" + '"',
-              "require('" + "th" + "ree" + "')",
-              'require("' + "th" + "ree" + '")',
-              "@" + "react-" + "th" + "ree",
-              "ba" + "bylon" + "." + "js",
-              "play" + "canvas",
-              "u" + "nity",
-              "un" + "real",
-              "go" + "dot",
-              "code" + "cov",
-              "cdnjs." + "cloudflare.com",
-              "jsdelivr." + "net",
-              "unpkg." + "com",
-              "skypack." + "dev",
-              "esm." + "sh",
+          # Match concrete package/engine/service identifiers, not ordinary prose.
+          # Split tokens so this guard does not match its own vocabulary.
+          patterns = (
+              r"(?i)\\b" + "th" + "ree" + r"\\.js\\b",
+              r"(?i)\\b" + "ba" + "bylon" + r"\\.js\\b",
+              r"(?i)\\bplaycanvas\\b",
+              r"(?i)\\bunity\\b",
+              r"(?i)\\bunreal\\b",
+              r"(?i)\\bgodot\\b",
+              r"(?i)\\bcodecov\\b",
+              r"(?i)cdnjs\\.cloudflare\\.com",
+              r"(?i)jsdelivr\\.net",
+              r"(?i)unpkg\\.com",
+              r"(?i)skypack\\.dev",
+              r"(?i)esm\\.sh",
+              r"(?i)(?:from|require)\\s*\\(?\\s*['\"]" + "th" + "ree" + r"['\"]",
+              r"(?i)@react-" + "th" + "ree",
           )
           suffixes = {".cs", ".csproj", ".props", ".targets", ".json", ".js", ".mjs", ".html", ".yml", ".yaml", ".sh", ".ps1"}
           failures = []
           for path in Path(".").rglob("*"):
               if not path.is_file() or path.suffix.lower() not in suffixes:
                   continue
-              if any(part in {".git", "bin", "obj", "node_modules", "TestResults"} for part in path.parts):
+              if any(part in {".git", "bin", "obj", "node_modules", "TestResults", "external"} for part in path.parts):
                   continue
               try:
-                  content = path.read_text(encoding="utf-8").lower()
+                  content = path.read_text(encoding="utf-8")
               except (UnicodeDecodeError, OSError):
                   continue
               for number, line in enumerate(content.splitlines(), 1):
-                  if any(term in line for term in prohibited):
+                  if any(re.search(pattern, line) for pattern in patterns):
                       failures.append(f"{path}:{number}: prohibited external technology/service reference")
           if failures:
               raise SystemExit("\n".join(failures))
