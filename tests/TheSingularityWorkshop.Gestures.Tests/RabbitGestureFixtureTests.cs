@@ -45,6 +45,21 @@ public sealed class RabbitGestureFixtureTests
     }
 
     [Fact]
+    public void HopPoseRemainsContinuousAcrossAuthoredPhaseBoundaries()
+    {
+        var hop = Hop();
+        foreach (var boundary in new[] { 0.25d, 0.5d, 0.75d })
+        {
+            var before = GestureEvaluator.Evaluate(hop, boundary - 1e-6d, 1d);
+            var after = GestureEvaluator.Evaluate(hop, boundary + 1e-6d, 1d);
+            foreach (var role in before.LocalTransforms.Keys)
+                Assert.InRange(Vector3.Distance(
+                    before.LocalTransforms[role].Position,
+                    after.LocalTransforms[role].Position), 0f, 0.001f);
+        }
+    }
+
+    [Fact]
     public void HopReplayIsStableForTheSameRabbitIdentity()
     {
         var gesture = Hop();
