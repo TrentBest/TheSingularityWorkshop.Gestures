@@ -7,8 +7,13 @@ namespace TheSingularityWorkshop.Gestures;
 public sealed record GestureExperienceProfile
 {
     /// <summary>Creates a validated experience profile with inclusive lower and upper bounds.</summary>
-    public GestureExperienceProfile(double minimumSpeedDeviation, double maximumSpeedDeviation,
-        float minimumLateralOffset, float maximumLateralOffset)
+    public GestureExperienceProfile(
+        double minimumSpeedDeviation,
+        double maximumSpeedDeviation,
+        float minimumLateralOffset,
+        float maximumLateralOffset,
+        float minimumLocalTranslationAmplitudeDeviation = 0f,
+        float maximumLocalTranslationAmplitudeDeviation = 0f)
     {
         if (!double.IsFinite(minimumSpeedDeviation) || minimumSpeedDeviation < 0d || minimumSpeedDeviation >= 1d)
             throw new ArgumentOutOfRangeException(nameof(minimumSpeedDeviation));
@@ -22,11 +27,24 @@ public sealed record GestureExperienceProfile
             throw new ArgumentOutOfRangeException(nameof(maximumLateralOffset));
         if (minimumLateralOffset > maximumLateralOffset)
             throw new ArgumentException("Minimum lateral offset must not exceed maximum.", nameof(minimumLateralOffset));
+        if (!float.IsFinite(minimumLocalTranslationAmplitudeDeviation) ||
+            minimumLocalTranslationAmplitudeDeviation < 0f ||
+            minimumLocalTranslationAmplitudeDeviation >= 1f)
+            throw new ArgumentOutOfRangeException(nameof(minimumLocalTranslationAmplitudeDeviation));
+        if (!float.IsFinite(maximumLocalTranslationAmplitudeDeviation) ||
+            maximumLocalTranslationAmplitudeDeviation < 0f ||
+            maximumLocalTranslationAmplitudeDeviation >= 1f)
+            throw new ArgumentOutOfRangeException(nameof(maximumLocalTranslationAmplitudeDeviation));
+        if (minimumLocalTranslationAmplitudeDeviation > maximumLocalTranslationAmplitudeDeviation)
+            throw new ArgumentException("Minimum local translation amplitude deviation must not exceed maximum.",
+                nameof(minimumLocalTranslationAmplitudeDeviation));
 
         MinimumSpeedDeviation = minimumSpeedDeviation;
         MaximumSpeedDeviation = maximumSpeedDeviation;
         MinimumLateralOffset = minimumLateralOffset;
         MaximumLateralOffset = maximumLateralOffset;
+        MinimumLocalTranslationAmplitudeDeviation = minimumLocalTranslationAmplitudeDeviation;
+        MaximumLocalTranslationAmplitudeDeviation = maximumLocalTranslationAmplitudeDeviation;
     }
 
     /// <summary>Gets the inclusive lower bound for fractional speed deviation.</summary>
@@ -37,18 +55,26 @@ public sealed record GestureExperienceProfile
     public float MinimumLateralOffset { get; }
     /// <summary>Gets the inclusive upper bound for absolute lateral-offset magnitude.</summary>
     public float MaximumLateralOffset { get; }
+    /// <summary>Gets the inclusive lower bound for named-transform translation amplitude deviation.</summary>
+    public float MinimumLocalTranslationAmplitudeDeviation { get; }
+    /// <summary>Gets the inclusive upper bound for named-transform translation amplitude deviation.</summary>
+    public float MaximumLocalTranslationAmplitudeDeviation { get; }
 
     /// <summary>The same profile and identity seed always produce the same bounded variation.</summary>
     public GestureVariation Sample(ulong identitySeed)
     {
         var speedUnit = ToUnitInterval(Mix(identitySeed ^ 0xA0761D6478BD642FUL));
         var lateralUnit = ToUnitInterval(Mix(identitySeed ^ 0xE7037ED1A0B428DBUL));
+        var amplitudeUnit = ToUnitInterval(Mix(identitySeed ^ 0x8EBC6AF09C88C6E3UL));
         return new GestureVariation
         {
             MaximumSpeedDeviation = MinimumSpeedDeviation +
                 ((MaximumSpeedDeviation - MinimumSpeedDeviation) * speedUnit),
             MaximumLateralOffset = (float)(MinimumLateralOffset +
-                ((MaximumLateralOffset - MinimumLateralOffset) * lateralUnit))
+                ((MaximumLateralOffset - MinimumLateralOffset) * lateralUnit)),
+            MaximumLocalTranslationAmplitudeDeviation = (float)(
+                MinimumLocalTranslationAmplitudeDeviation +
+                ((MaximumLocalTranslationAmplitudeDeviation - MinimumLocalTranslationAmplitudeDeviation) * amplitudeUnit))
         };
     }
 
