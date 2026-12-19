@@ -1,10 +1,11 @@
 # Rabbit and Soldier Consumer Vertical Slices
 
-> **Status: implementation plan and consumer contract.** This document records the first two domain proofs for the existing Gestures evaluator. It does not claim a production 3D rig runtime, a completed rabbit gait, live actor integration, or a deployed Motion Studio.
+> **Status: implementation plan and consumer contract.** This document records two important consumer proofs of the broader Gestures motion domain. It does not define the domain's boundary, claim a production 3D rig runtime, a completed rabbit gait, live actor integration, or a deployed Motion Studio.
 
 ## Purpose
 
-Prove that Gestures can describe useful physical procedures across two deliberately different articulated domains:
+Gestures is the reusable domain of motion — anything that moves. The earlier segmented snake rig, existing quadruped/mechanism fixtures, and broader motion-response/choreography work establish that the abstraction is not limited to humanoids or limb-based animals. This document focuses only on two next consumer proofs: rabbit and soldier. See [Motion Domain and Divergent Rigs](MOTION_DOMAIN_AND_DIVERGENT_RIGS.md) for the full architecture.
+
 
 - **Rabbit (non-humanoid quadruped):** species-specific locomotion and expressive behavior, with a hindlimb-driven bound rather than a canine trot.
 - **Soldier (humanoid):** reusable movement and coordinated-action procedures without making Gestures the owner of tactical intent, qualification, weapon outcomes, or soldier state.
