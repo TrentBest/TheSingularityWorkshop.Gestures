@@ -7,7 +7,8 @@
   "delivery": {
     "host": "github-pages",
     "hostIsDeliveryOnly": true,
-    "deploymentRequiresExplicitAuthorization": true
+    "developmentPushAutoDeployAuthorized": true,
+    "deploymentRequiresExplicitAuthorization": false
   },
   "storyBuilder": {
     "coordinationIssue": "https://github.com/TrentBest/StoryBuilder/issues/21",
