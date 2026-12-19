@@ -27,6 +27,7 @@ This index follows the shared [FSM_COS Documentation Standard](https://github.co
 - [Gesture Playback Semantics](GESTURE_PLAYBACK_SEMANTICS.md) — lifecycle contract.
 - [Gesture MicroBundle Composition](GESTURE_MICROBUNDLE_COMPOSITION.md) — composition boundary.
 - [Requests and Integration](REQUESTS_AND_INTEGRATION.md) — consumer and neighboring-repository contracts.
+- [Consumer Quickstart](CONSUMER_QUICKSTART.md) — source-backed .NET 10 examples for definitions, playback, provider discovery/eligibility, and multi-effector action contracts.
 - [Provider-driven Capability Acquisition and Crewing](PROVIDER_DRIVEN_CAPABILITY_ACQUISITION_AND_CREWING.md) — actor capabilities, environment procedures, registration compatibility, and role-qualified crew direction.
 - [Physics Motion Handoff](PHYSICS_MOTION_HANDOFF.md) — intended motion versus achieved physical state.
 - [Renderer Pose Handoff Proposal](RENDERER_POSE_HANDOFF_PROPOSAL.md) — representation boundary proposal.
