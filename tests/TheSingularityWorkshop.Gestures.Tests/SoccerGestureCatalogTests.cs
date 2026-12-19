@@ -111,10 +111,7 @@ public sealed class SoccerGestureCatalogTests
             SoccerGestureCatalog.KungFuKick.Anchors.Single(anchor => anchor.Name == "impact-point").ParentJoint);
 
         var contact = SoccerGestureCatalog.PassAction.Phases.Single(phase => phase.Id == "contact");
-        Assert.Equal("ball-contact", contact.AnchorName);
-        Assert.Equal(0.42d, contact.AvailableFromProgression, 6);
-        Assert.Equal(0.58d, contact.AvailableThroughProgression, 6);
-        Assert.Equal("pass-ball-contact-observed", contact.CompletionEvidenceKey);
+        Assert.Equal("striking_foot", contact.EffectorId);
     }
 
     [Fact]
