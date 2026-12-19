@@ -99,6 +99,34 @@ public sealed class SoccerGestureCatalogTests
         Assert.True(lofted.LocalTransforms["ball"].Position.Z > grounded.LocalTransforms["ball"].Position.Z);
     }
 
+
+    [Fact]
+    public void KickProceduresExposeNamedContactAnchorsAndTimedContactWindows()
+    {
+        Assert.Equal("striking_foot",
+            SoccerGestureCatalog.Pass.Anchors.Single(anchor => anchor.Name == "ball-contact").ParentJoint);
+        Assert.Equal("striking_foot",
+            SoccerGestureCatalog.Shot.Anchors.Single(anchor => anchor.Name == "ball-contact").ParentJoint);
+        Assert.Equal("striking_foot",
+            SoccerGestureCatalog.KungFuKick.Anchors.Single(anchor => anchor.Name == "impact-point").ParentJoint);
+
+        var contact = SoccerGestureCatalog.PassAction.Phases.Single(phase => phase.Id == "contact");
+        Assert.Equal("ball-contact", contact.AnchorName);
+        Assert.Equal(0.42d, contact.AvailableFromProgression, 6);
+        Assert.Equal(0.58d, contact.AvailableThroughProgression, 6);
+        Assert.Equal("pass-ball-contact-observed", contact.CompletionEvidenceKey);
+    }
+
+    [Fact]
+    public void ThrowInActionRequiresSynchronizedTwoHandReleaseEvidence()
+    {
+        var group = Assert.Single(SoccerGestureCatalog.ThrowInAction.SynchronizationGroups);
+
+        Assert.Equal("two-hand-ball-release", group.Id);
+        Assert.Equal(new[] { "left-hand-release", "right-hand-release" }, group.PhaseIds);
+        Assert.Equal(50_000_000L, group.MaximumTriggerSkewNanoseconds);
+    }
+
     [Fact]
     public void TraceExposesIndependentTracksForTheWholeBodyProcedure()
     {
