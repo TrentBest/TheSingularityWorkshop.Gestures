@@ -11,7 +11,8 @@ namespace TheSingularityWorkshop.Gestures;
 /// </remarks>
 public sealed record GestureTracePoint(
     double ElapsedSeconds,
-    double NormalizedProgress,
+    double GestureProgress,
+    double TrackProgress,
     PoseTransform LocalTransform);
 
 /// <summary>
@@ -118,11 +119,12 @@ public static class GestureMotionTraceSampler
                 var fraction = (double)index / (sampleCount - 1);
                 var elapsedSeconds = durationSeconds * fraction;
                 var pose = poses[index];
-                if (!pose.LocalTransforms.TryGetValue(transformName, out var localTransform))
+                if (!pose.LocalTransforms.TryGetValue(transformName, out var localTransform) ||
+                    !pose.TransformProgress.TryGetValue(transformName, out var trackProgress))
                     continue;
 
                 points.Add(new GestureTracePoint(
-                    elapsedSeconds, pose.NormalizedProgress, localTransform));
+                    elapsedSeconds, pose.NormalizedProgress, trackProgress, localTransform));
             }
 
             tracks.Add(new GestureTransformTrack(transformName, points));
