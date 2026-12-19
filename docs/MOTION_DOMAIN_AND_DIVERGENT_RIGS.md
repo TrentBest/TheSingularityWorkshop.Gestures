@@ -51,7 +51,7 @@ The domain should be developed as interoperable layers, with explicit capability
 
 1. **Motion description** — identity/version, procedure, phases, target channels, keyframes or other reference functions, optional anchors and constraints.
 2. **Target structure** — topology, coordinate conventions, rest/registration pose, channel mapping, capabilities and validation. This belongs to a target/profile/adapter contract, not a universal humanoid rig.
-3. **Reference evaluation** — deterministic sampling at a supplied time/phase, producing requested local motion values.
+3. **Reference evaluation** — deterministic sampling at a supplied time/phase, producing requested local motion values. Each named point is an independently addressable trajectory; its own bounded phase/amplitude range may keep it tightly aligned with or deliberately loosen it from the ideal procedure. `GestureMotionTraceSampler` exposes synchronized pose snapshots and per-point traces for inspection.
 4. **Motion response** — velocity/acceleration-aware tracking, damping, limits, adaptation and stable individual variation. Keep reference models distinct from contracts until validated.
 5. **Articulation / constraint solving** — hierarchy composition, joint limits, IK, coupled links and solver diagnostics, introduced as optional capabilities with explicit inputs/outputs.
 6. **Physical interaction** — contact intent and observations cross the Physics/host boundary; authoritative world response stays there.
