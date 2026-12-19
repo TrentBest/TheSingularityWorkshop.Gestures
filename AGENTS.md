@@ -24,3 +24,23 @@ This policy does not grant blanket permission to publish, force-push, replace a 
 - Do not claim a build, test, release, or integration succeeded without current evidence.
 - Do not discard useful work merely because a branch is old or divergent. Reconcile it and report exact safe-to-delete candidates; the owner performs deletion.
 - Prefer implementation and verifiable results over speculative plans.
+
+## Workshop technology sovereignty — mandatory
+
+- The only permitted external platform/service dependencies are GitHub and the owner's OpenClaw system/repository. OpenClaw is accessed through the owner's repository and approved workflows; it is not permission to add arbitrary hosted agents, SaaS services, telemetry, asset CDNs, or remote execution providers.
+- The product/runtime technology stack must be the owner's Workshop technology. Before adding any package, framework, engine, renderer, physics engine, animation system, browser runtime, cloud service, CDN asset, or code generator, identify the owning Workshop repository and its actual contract. If no owned capability exists, stop and report the gap; do not fill it with a third-party substitute.
+- Three.js is prohibited. Do not introduce it, recommend it, scaffold it, load it from a CDN, or copy an implementation that depends on it. The same prohibition applies to substituting Unity, Unreal, Godot, Babylon.js, PlayCanvas, or another external engine/renderer for the Workshop stack.
+- Browser delivery is a host/platform target, not permission to import a third-party scene engine. Use the owned path: StoryBuilder for experience narrative/route; FSM_API and FSM_UserIO for behavior/semantic interaction; Physics for physical truth; Renderer for observer-relative representation; Visualize for manifestation/execution; the appropriate owned host (including ServerApp / AnyApp where applicable) for device and lifecycle integration. Gestures owns procedure data/evaluation only within its documented boundary.
+- GitHub Actions, GitHub Pages, GitHub Packages, and repository-hosted source/evidence are allowed GitHub surfaces. OpenClaw is allowed only as the owner's declared agent/orchestration surface. Do not silently introduce another CI, hosting, package, analytics, identity, storage, or agent service.
+- .NET 10 and its standard language/runtime toolchain are the current implementation baseline. Test/build tooling may be used only as development verification dependencies; it must not become an unapproved product/runtime architecture dependency. Record every direct runtime package and its owning purpose in the dependency inventory.
+- If an existing file, workflow, demo, or dependency violates this policy, document the exact location and status. Do not hide it, quietly normalize it, or describe it as approved. Replace it only with a verified Workshop-owned path; do not remove working evidence before a replacement is proven.
+- Treat this policy as a cross-repository constraint. When coordinating with another repository, link this policy and explicitly state that no third-party renderer/engine may be introduced as a convenience.
+
+## Documentation alignment — mandatory
+
+- Follow the shared [FSM_COS Documentation Standard](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/development/DOCUMENTATION_STANDARD.md) and the repository's [Documentation Index](docs/DOCUMENTATION_INDEX.md).
+- Keep the README as the reader's front door; maintain domain-specific theory, architecture, exact contracts, runnable examples, source/type maps, UML/use-case coverage, Gallery, and evidence/status documents as applicable.
+- Every implementation claim must map to current source and tests. Distinguish implemented, research prototype, conceptual proposal, planned, and not applicable. Name the commit/scope for evidence; do not imply a fixture proves production integration.
+- Update the implementation/documentation matrix and index whenever source, public contracts, tests, or major domain capabilities change. Keep one authoritative home per fact and link to it elsewhere.
+- Preserve the repo's own theory. FSM_COS supplies editorial/structural standards, not Gestures domain theory. Link to neighboring owners rather than copying their theory or claiming their responsibilities.
+- Keep changes on development; exactly development and master are permitted. Never alter master, publish NuGet, merge/release, or deploy Pages without the owner's explicit authorization.
