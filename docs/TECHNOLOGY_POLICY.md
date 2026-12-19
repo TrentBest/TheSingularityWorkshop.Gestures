@@ -73,3 +73,11 @@ A Pages artifact is not approved merely because it builds. It must use the owned
 - A green build proves only the checks that actually ran. It does not prove browser runtime, GPU, device, population-scale, or deployment behavior unless those were explicitly exercised.
 
 **Non-negotiable:** GitHub + the owner's OpenClaw are the only external platforms. The technology that makes the Workshop work is the Workshop's own.
+
+## Current repository audit notes
+
+- The Gestures build workflow previously uploaded Cobertura coverage to Codecov. That external service integration and its README badge have been removed; coverage is now retained as a GitHub Actions artifact.
+- The core Gestures project targets .NET 10 and has no direct package references. The MicroBundles adapter references the Workshop-owned MicroBundleDomain package (1.0.1) and supports an explicit repository-source build path.
+- The current documentation SVGs are native SVG assets; their provenance labels distinguish native SVG from actual GUI.SVG usage. SVG markup is not a third-party rendering engine.
+- The Pages experience contract explicitly requires the Workshop Visualize/Renderer path and prohibits creating a second rendering framework. The current conventional HTML/2D exhibits are documented as legacy evidence surfaces, not the final experience.
+- The repository-wide code-search endpoint returned an incomplete index, so absence of a search hit is not treated as a complete Three.js/CDN audit. The new CI scan checks executable/configuration file types on every build; continue reviewing findings and the actual browser artifact before publication.
