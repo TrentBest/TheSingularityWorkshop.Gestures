@@ -24,7 +24,7 @@ The experience should feel like a place in the Workshop universe—not a website
 - Preserve accessibility: keyboard navigation, visible focus, readable contrast, captions/transcripts for optional voice, and a skip/exit route.
 - Use the shared Workshop scene grammar and story records supplied by StoryBuilder. Do not invent destination IDs, character names, scene IDs, dialogue, or chronology in this repository.
 - Use Renderer/Visualize or an existing host's real scene contracts where they fit. Do not create a second rendering framework merely to make a demo.
-- The owner has pre-authorized automatic GitHub Pages deployment for accepted `development` pushes through CiAi. CI remains fail-closed until the complete immersive acceptance gate passes; the manual recovery workflow remains an explicit `deploy: true` action.
+- The owner has explicitly authorized frequent GitHub Pages deployment from `development`, with two honest lanes. **Development preview:** an opt-in `developmentPreview` manifest entry must point to a real full-screen 3D entrypoint that declares the Visualize browser provider and a visible `DEVELOPMENT PREVIEW` label; once enabled, successful `development` pushes deploy it through CiAi and route the Pages root to that preview. The preview is explicitly incomplete and does not satisfy final readiness. **Accepted experience:** the separate full immersive acceptance gate and validated StoryBuilder references must all pass before the preview label is removed and the accepted entrypoint is deployed. The preview lane is currently declared but disabled until the Visualize-backed 3D entrypoint exists. NuGet publication remains separately gated and frozen.
 
 ## Existing 3D substrate to build on
 
