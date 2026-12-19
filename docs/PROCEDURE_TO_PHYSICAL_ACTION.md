@@ -48,6 +48,14 @@ The important design idea is that a procedure can be associated with a *point-by
 
 **Proposed future contract:** distinguish desired joint state, measured/achieved joint state, and the force/torque/constraint data that Physics actually computes. Each channel declares units, coordinate frame, reference point, time basis, and whether it is a target, observation, or physical result.
 
+## Soccer: a kick is a whole-body procedure, not a ball impulse
+
+A kick is authored as a distinct articulated procedure with independent tracks for the support foot/leg, striking leg and foot, pelvis, torso, arms, and head. A pass, driven pass, shot, volley, header, clearance, bicycle/scissor kick, and stylized kung-fu kick should have different mathematical motion signatures and different contact windows. The ball may also be represented by its own trajectory/procedure, but the gesture describes intended motion and contact—not a force value or a guaranteed ball outcome.
+
+Physics resolves actual foot/ball contact, contact normal, effective mass/inertia, impulse, friction, rebound, collision, and the achieved ball trajectory. The match consumer uses those observations to decide whether the attempt was a pass, shot, deflection, foul, stoppage, or restart. A player struck or threatened by the ball may select a separate face-protection/flinch, hands-up guard, duck/turn-away, recoil, stumble, and recovery procedure. The match consumer decides what the player perceived and whether the rules award a foul or throw-in; Physics supplies the contact and out-of-bounds evidence.
+
+The point-by-point trace contract is implemented as a CPU inspection product. It makes these trajectories inspectable, but it does not yet compute world-space contact or physical impulse. See [Gesture Motion Traces](GESTURE_MOTION_TRACES.md) and [soccer consumer contract #48](https://github.com/TrentBest/TheSingularityWorkshop.Gestures/issues/48).
+
 ## Why this can lead to material-aware damage
 
 Once the simulation has authoritative contact forces, impulses, relative velocity, geometry, and material properties, a separate damage/material model can evaluate consequences. Depending on the chosen fidelity, that may include stress and strain, yield or fracture criteria, deformation, fatigue, penetration, or stylized hit-point/health rules.
