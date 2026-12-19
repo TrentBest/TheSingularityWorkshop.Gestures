@@ -34,6 +34,8 @@ public sealed class RabbitGestureFixtureTests
                     gather.LocalTransforms["pelvis"].Position.Y);
         Assert.True(landing.LocalTransforms["forepaw_left"].Position.Z >
                     landing.LocalTransforms["hindpaw_left"].Position.Z);
+        Assert.Contains("forepaw_right", flight.LocalTransforms.Keys);
+        Assert.Contains("hindlimb_right", launch.LocalTransforms.Keys);
         Assert.True(settle.LocalTransforms["pelvis"].Position.Y <
                     flight.LocalTransforms["pelvis"].Position.Y);
 
@@ -67,20 +69,25 @@ public sealed class RabbitGestureFixtureTests
     private static GestureDefinition Hop() => new("rabbit.hop",
     [
         Frame(0d, ("root", P(0,0,0)), ("pelvis", P(0,.20f,-.18f,.10f)),
-            ("hindlimb_left", P(-.12f,.12f,-.18f,.65f)), ("hindpaw_left", P(-.12f,.02f,-.22f)),
-            ("forepaw_left", P(-.12f,.02f,.22f)), ("tail", P(0,.32f,-.38f))),
+            ("hindlimb_left", P(-.12f,.12f,-.18f,.65f)), ("hindlimb_right", P(.12f,.12f,-.18f,.65f)),
+            ("hindpaw_left", P(-.12f,.02f,-.22f)), ("hindpaw_right", P(.12f,.02f,-.22f)),
+            ("forepaw_left", P(-.12f,.02f,.22f)), ("forepaw_right", P(.12f,.02f,.22f)), ("tail", P(0,.32f,-.38f))),
         Frame(.25d, ("root", P(0,.08f,.04f)), ("pelvis", P(0,.30f,-.30f,-.20f)),
-            ("hindlimb_left", P(-.12f,.12f,-.48f,-.75f)), ("hindpaw_left", P(-.12f,.03f,-.56f)),
-            ("forepaw_left", P(-.12f,.08f,.26f,.45f)), ("tail", P(0,.42f,-.50f,-.18f))),
+            ("hindlimb_left", P(-.12f,.12f,-.48f,-.75f)), ("hindlimb_right", P(.12f,.12f,-.48f,-.75f)),
+            ("hindpaw_left", P(-.12f,.03f,-.56f)), ("hindpaw_right", P(.12f,.03f,-.56f)),
+            ("forepaw_left", P(-.12f,.08f,.26f,.45f)), ("forepaw_right", P(.12f,.08f,.26f,.45f)), ("tail", P(0,.42f,-.50f,-.18f))),
         Frame(.5d, ("root", P(0,.34f,.22f)), ("pelvis", P(0,.38f,-.04f,.12f)),
-            ("hindlimb_left", P(-.12f,.16f,-.20f,-.30f)), ("hindpaw_left", P(-.12f,.12f,-.28f)),
-            ("forepaw_left", P(-.12f,.18f,.38f,.25f)), ("tail", P(0,.48f,-.30f,.10f))),
+            ("hindlimb_left", P(-.12f,.16f,-.20f,-.30f)), ("hindlimb_right", P(.12f,.16f,-.20f,-.30f)),
+            ("hindpaw_left", P(-.12f,.12f,-.28f)), ("hindpaw_right", P(.12f,.12f,-.28f)),
+            ("forepaw_left", P(-.12f,.18f,.38f,.25f)), ("forepaw_right", P(.12f,.18f,.38f,.25f)), ("tail", P(0,.48f,-.30f,.10f))),
         Frame(.75d, ("root", P(0,.08f,.48f)), ("pelvis", P(0,.26f,.12f,-.08f)),
-            ("hindlimb_left", P(-.12f,.14f,-.02f,.42f)), ("hindpaw_left", P(-.12f,.10f,.12f)),
-            ("forepaw_left", P(-.12f,.02f,.62f,.18f)), ("tail", P(0,.40f,-.12f,.20f))),
+            ("hindlimb_left", P(-.12f,.14f,-.02f,.42f)), ("hindlimb_right", P(.12f,.14f,-.02f,.42f)),
+            ("hindpaw_left", P(-.12f,.10f,.12f)), ("hindpaw_right", P(.12f,.10f,.12f)),
+            ("forepaw_left", P(-.12f,.02f,.62f,.18f)), ("forepaw_right", P(.12f,.02f,.62f,.18f)), ("tail", P(0,.40f,-.12f,.20f))),
         Frame(1d, ("root", P(0,0,.50f)), ("pelvis", P(0,.20f,.34f,.10f)),
-            ("hindlimb_left", P(-.12f,.12f,.20f,.60f)), ("hindpaw_left", P(-.12f,.02f,.18f)),
-            ("forepaw_left", P(-.12f,.02f,.70f)), ("tail", P(0,.32f,.14f)))
+            ("hindlimb_left", P(-.12f,.12f,.20f,.60f)), ("hindlimb_right", P(.12f,.12f,.20f,.60f)),
+            ("hindpaw_left", P(-.12f,.02f,.18f)), ("hindpaw_right", P(.12f,.02f,.18f)),
+            ("forepaw_left", P(-.12f,.02f,.70f)), ("forepaw_right", P(.12f,.02f,.70f)), ("tail", P(0,.32f,.14f)))
     ]);
 
     private static GestureKeyframe Frame(double t, params (string Name, PoseTransform Pose)[] values) =>
