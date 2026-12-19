@@ -44,12 +44,14 @@ jobs:
         run: |
           from pathlib import Path
 
-          # Match concrete package/engine/service identifiers, not ordinary prose.
-          # Split tokens so the guard does not flag its own vocabulary.
+          # Match concrete engine packages, imports, CDNs, and hosted services—not ordinary prose.
+          # Tokens are split so this guard does not match its own vocabulary.
           prohibited = (
               "th" + "ree" + "." + "js",
-              "'" + "th" + "ree" + "'",
-              '"' + "th" + "ree" + '"',
+              "from '" + "th" + "ree" + "'",
+              'from "' + "th" + "ree" + '"',
+              "require('" + "th" + "ree" + "')",
+              'require("' + "th" + "ree" + '")',
               "@" + "react-" + "th" + "ree",
               "ba" + "bylon" + "." + "js",
               "play" + "canvas",
