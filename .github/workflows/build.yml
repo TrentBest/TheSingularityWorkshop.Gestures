@@ -328,10 +328,61 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write("ready=" + ("true" if ready else "false") + "\n")
 
+  pages-preview-readiness:
+    name: Validate explicitly enabled development preview
+    needs: build-and-test
+    if: ${{ github.ref == 'refs/heads/development' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy == true)) }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      ready: ${{ steps.gate.outputs.ready }}
+    steps:
+      - name: Checkout the exact tested commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+      - name: Require an explicit Visualize-backed immersive preview entrypoint
+        id: gate
+        shell: python
+        run: |
+          import json
+          import os
+          from pathlib import Path
+          manifest_path = Path('docs/experience-manifest.json')
+          ready = False
+          if manifest_path.is_file():
+              manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+              preview = manifest.get('developmentPreview', {})
+              entrypoint = preview.get('entrypoint', '')
+              docs_root = Path('docs').resolve()
+              entrypoint_path = (docs_root / entrypoint).resolve() if entrypoint else docs_root
+              inside_docs = docs_root in entrypoint_path.parents
+              content = entrypoint_path.read_text(encoding='utf-8') if inside_docs and entrypoint_path.is_file() else ''
+              checks = {
+                  'explicitlyEnabled': preview.get('enabled') is True,
+                  'immersiveType': preview.get('experienceType') == 'immersive-3d',
+                  'entrypoint': bool(entrypoint) and inside_docs and entrypoint_path.is_file(),
+                  'visualizeProvider': preview.get('rendererProvider') == 'visualize.browser-submission.v1',
+                  'experienceMarker': 'name="workshop-experience"' in content and 'content="immersive-3d"' in content,
+                  'previewMarker': 'name="workshop-preview"' in content and 'content="development"' in content,
+                  'visiblePreviewLabel': 'DEVELOPMENT PREVIEW' in content,
+              }
+              failed = [name for name, passed in checks.items() if not passed]
+              ready = not failed
+              if failed:
+                  print('Development Pages preview remains disabled/incomplete: ' + ', '.join(failed))
+              else:
+                  print('Explicitly enabled Visualize-backed development preview: docs/' + entrypoint)
+          else:
+              print('Development preview disabled: docs/experience-manifest.json is missing.')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write('ready=' + ('true' if ready else 'false') + '\n')
+
   prepare-pages:
     name: Prepare verified Pages artifact
-    needs: [build-and-test, pages-readiness]
-    if: ${{ needs.pages-readiness.outputs.ready == 'true' }}
+    needs: [build-and-test, pages-readiness, pages-preview-readiness]
+    if: ${{ needs.pages-readiness.outputs.ready == 'true' || needs.pages-preview-readiness.outputs.ready == 'true' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -349,6 +400,34 @@ jobs:
           name: gesture-living-svgs
           path: docs/assets
 
+      - name: Route Pages root to the accepted experience or explicit development preview
+        shell: python
+        env:
+          FINAL_READY: ${{ needs.pages-readiness.outputs.ready }}
+          PREVIEW_READY: ${{ needs.pages-preview-readiness.outputs.ready }}
+        run: |
+          import html
+          import json
+          import os
+          from pathlib import Path
+          manifest = json.loads(Path('docs/experience-manifest.json').read_text(encoding='utf-8'))
+          if os.environ['FINAL_READY'] == 'true':
+              entrypoint = manifest['entrypoint']
+              title = 'Enter the Singularity Workshop Motion Studio'
+              notice = 'Accepted immersive experience'
+          else:
+              entrypoint = manifest['developmentPreview']['entrypoint']
+              title = 'Enter the Motion Studio development preview'
+              notice = 'DEVELOPMENT PREVIEW — incomplete and subject to change'
+          target = './' + entrypoint.replace('\\\\', '/')
+          safe_target = html.escape(target, quote=True)
+          safe_title = html.escape(title)
+          page = f'''<!doctype html>
+          <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <meta http-equiv="refresh" content="0;url={safe_target}"><title>{safe_title}</title></head>
+          <body><p>{html.escape(notice)}</p><p><a href="{safe_target}">{safe_title}</a></p>
+          <script>location.replace({json.dumps(target)});</script></body></html>'''
+          Path('docs/index.html').write_text(page, encoding='utf-8')
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
