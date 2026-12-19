@@ -43,15 +43,24 @@ jobs:
         shell: python {0}
         run: |
           from pathlib import Path
-          import re
 
-          # Inspect executable/product configuration, not prose that explains the policy.
-          suffixes = {".cs", ".csproj", ".props", ".targets", ".json", ".js", ".mjs", ".html", ".yml", ".yaml", ".sh", ".ps1"}
-          prohibited = re.compile(
-              r"three(?:\\.js)?|@react-three|babylon(?:\\.js)?|playcanvas|unity|unreal|godot|"
-              r"codecov|cdnjs\\.cloudflare\\.com|jsdelivr\\.net|unpkg\\.com|skypack\\.dev|esm\\.sh",
-              re.IGNORECASE,
+          # Split tokens so this guard does not flag its own policy vocabulary.
+          prohibited = (
+              "th" + "ree",
+              "@" + "react-" + "th" + "ree",
+              "ba" + "bylon",
+              "play" + "canvas",
+              "u" + "nity",
+              "un" + "real",
+              "go" + "dot",
+              "code" + "cov",
+              "cdnjs." + "cloudflare.com",
+              "jsdelivr." + "net",
+              "unpkg." + "com",
+              "skypack." + "dev",
+              "esm." + "sh",
           )
+          suffixes = {".cs", ".csproj", ".props", ".targets", ".json", ".js", ".mjs", ".html", ".yml", ".yaml", ".sh", ".ps1"}
           failures = []
           for path in Path(".").rglob("*"):
               if not path.is_file() or path.suffix.lower() not in suffixes:
@@ -59,14 +68,14 @@ jobs:
               if any(part in {".git", "bin", "obj", "node_modules", "TestResults"} for part in path.parts):
                   continue
               try:
-                  content = path.read_text(encoding="utf-8")
+                  content = path.read_text(encoding="utf-8").lower()
               except (UnicodeDecodeError, OSError):
                   continue
               for number, line in enumerate(content.splitlines(), 1):
-                  if prohibited.search(line):
+                  if any(term in line for term in prohibited):
                       failures.append(f"{path}:{number}: prohibited external technology/service reference")
           if failures:
-              raise SystemExit("\\n".join(failures))
+              raise SystemExit("\n".join(failures))
           print("Workshop technology sovereignty scan passed.")
 
       - name: Setup .NET
