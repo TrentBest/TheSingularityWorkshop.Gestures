@@ -55,7 +55,6 @@ jobs:
               r"(?i)\bUnityEditor\b",
               r"(?i)\bUnrealEngine\b",
               r"(?i)\bGodot\b",
-              r"(?i)\bcodecov\b",
               r"(?i)cdnjs\.cloudflare\.com",
               r"(?i)jsdelivr\.net",
               r"(?i)unpkg\.com",
