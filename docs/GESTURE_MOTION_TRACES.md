@@ -88,7 +88,7 @@ Players also need defensive response procedures: face-protection/flinch, hands-u
 
 This implementation is a CPU trace sampler over the existing local-pose evaluator. It does not yet provide:
 - a universal rig hierarchy, retargeting, or IK;
-- arbitrary analytic motion-law functions or per-track parameter schemas;
+- analytic motion-law families beyond piecewise keyframe interpolation and quaternion slerp;\n- per-track rotation/scale excursion ranges and skill-conditioned parameter envelopes (current per-track ranges cover tempo, phase, and translation amplitude);
 - local-to-world transform composition;
 - line rendering, solid ghost rendering, or density-aware blending;
 - a Physics request/response adapter or achieved physical trajectories;
