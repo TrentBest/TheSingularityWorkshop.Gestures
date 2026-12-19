@@ -7,6 +7,12 @@ public sealed record GestureVariation
     public double MaximumSpeedDeviation { get; init; }
     /// <summary>Maximum absolute local X offset returned as a root/presentation offset.</summary>
     public float MaximumLateralOffset { get; init; }
+    /// <summary>
+    /// Maximum fractional variation in each named transform's authored translation excursion.
+    /// A value of 0.08 permits each channel to move between 92% and 108% of its ideal
+    /// displacement from that channel's first authored pose.
+    /// </summary>
+    public float MaximumLocalTranslationAmplitudeDeviation { get; init; }
 
     /// <summary>Validates bounds before evaluation.</summary>
     public void Validate()
@@ -15,6 +21,11 @@ public sealed record GestureVariation
             throw new ArgumentOutOfRangeException(nameof(MaximumSpeedDeviation), "Speed deviation must be in [0, 1).");
         if (!float.IsFinite(MaximumLateralOffset) || MaximumLateralOffset < 0f)
             throw new ArgumentOutOfRangeException(nameof(MaximumLateralOffset), "Lateral offset must be finite and non-negative.");
+        if (!float.IsFinite(MaximumLocalTranslationAmplitudeDeviation) ||
+            MaximumLocalTranslationAmplitudeDeviation < 0f ||
+            MaximumLocalTranslationAmplitudeDeviation >= 1f)
+            throw new ArgumentOutOfRangeException(nameof(MaximumLocalTranslationAmplitudeDeviation),
+                "Local translation amplitude deviation must be finite and in [0, 1).");
     }
 
     /// <summary>No individual variation.</summary>
