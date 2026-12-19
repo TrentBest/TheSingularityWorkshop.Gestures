@@ -64,7 +64,8 @@ public sealed class RabbitGestureFixtureTests
             ("hindpaw_left", P(-.12f,.02f,-.24f)), ("hindpaw_right", P(.12f,.02f,-.24f))),
         Frame(1d, ("root", P(0,0,0)), ("pelvis", P(0,.26f,-.12f)), ("head", P(0,.50f,.24f)),
             ("left_ear", P(-.08f,.76f,.25f,-.34f)), ("right_ear", P(.08f,.72f,.21f,.22f)),
-            ("forepaw_left", P(-.12f,.02f,.22f)), ("hindpaw_right", P(.12f,.02f,-.24f)))
+            ("forepaw_left", P(-.12f,.02f,.22f)), ("forepaw_right", P(.12f,.02f,.22f)),
+            ("hindpaw_left", P(-.12f,.02f,-.24f)), ("hindpaw_right", P(.12f,.02f,-.24f)))
     ]);
 
     private static GestureDefinition Hop() => new("rabbit.hop",
