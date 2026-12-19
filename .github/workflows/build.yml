@@ -176,13 +176,12 @@ jobs:
           fi
           cp "$coverage_file" ./TestResults/coverage.cobertura.xml
 
-      - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v6
+      - name: Preserve coverage report in GitHub Actions
+        uses: actions/upload-artifact@v7
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          slug: TrentBest/TheSingularityWorkshop.Gestures
-          files: ./TestResults/coverage.cobertura.xml
-          fail_ci_if_error: true
+          name: gestures-coverage-report
+          path: ./TestResults/coverage.cobertura.xml
+          if-no-files-found: error
 
       - name: Pack
         run: dotnet pack src/TheSingularityWorkshop.Gestures/TheSingularityWorkshop.Gestures.csproj --configuration Release --no-build --output ./artifacts
