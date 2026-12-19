@@ -38,7 +38,7 @@ The sampler:
 - uses the same identity seed and variation profile throughout the trace;
 - does not mutate the definition or an existing playback.
 
-A track point's LocalTransform is exactly the value present in the corresponding sampled pose. A trace is disposable inspection output, not a new authority for runtime playback.
+A track point's LocalTransform is exactly the value present in the corresponding sampled pose. If a provider omits a transform from a sampled pose, that track simply has no point at that sample time; consumers should preserve the resulting gap rather than inventing a position. A trace is disposable inspection output, not a new authority for runtime playback.
 
 ## Variation: fuzzy motion grounded in mathematics
 
