@@ -39,6 +39,36 @@ jobs:
           path: external/TheSingularityWorkshop.MicroBundleDomain
           persist-credentials: false
 
+      - name: Enforce Workshop technology sovereignty
+        shell: python {0}
+        run: |
+          from pathlib import Path
+          import re
+
+          # Inspect executable/product configuration, not prose that explains the policy.
+          suffixes = {".cs", ".csproj", ".props", ".targets", ".json", ".js", ".mjs", ".html", ".yml", ".yaml", ".sh", ".ps1"}
+          prohibited = re.compile(
+              r"three(?:\\.js)?|@react-three|babylon(?:\\.js)?|playcanvas|unity|unreal|godot|"
+              r"codecov|cdnjs\\.cloudflare\\.com|jsdelivr\\.net|unpkg\\.com|skypack\\.dev|esm\\.sh",
+              re.IGNORECASE,
+          )
+          failures = []
+          for path in Path(".").rglob("*"):
+              if not path.is_file() or path.suffix.lower() not in suffixes:
+                  continue
+              if any(part in {".git", "bin", "obj", "node_modules", "TestResults"} for part in path.parts):
+                  continue
+              try:
+                  content = path.read_text(encoding="utf-8")
+              except (UnicodeDecodeError, OSError):
+                  continue
+              for number, line in enumerate(content.splitlines(), 1):
+                  if prohibited.search(line):
+                      failures.append(f"{path}:{number}: prohibited external technology/service reference")
+          if failures:
+              raise SystemExit("\\n".join(failures))
+          print("Workshop technology sovereignty scan passed.")
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
