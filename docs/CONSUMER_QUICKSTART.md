@@ -61,7 +61,7 @@ var variation = new GestureVariation
 var playback = new GesturePlayback(
     gesture,
     durationSeconds: 1.2d,
-    variation,
+    variation: variation,
     identitySeed: 0xC0FFEEUL);
 
 EvaluatedPose initialPose = playback.Start();
