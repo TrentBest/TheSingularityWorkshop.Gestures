@@ -382,7 +382,7 @@ jobs:
   prepare-pages:
     name: Prepare verified Pages artifact
     needs: [build-and-test, pages-readiness, pages-preview-readiness]
-    if: ${{ needs.pages-readiness.outputs.ready == 'true' || needs.pages-preview-readiness.outputs.ready == 'true' }}
+    if: ${{ always() && needs.build-and-test.result == 'success' && (needs.pages-readiness.outputs.ready == 'true' || needs.pages-preview-readiness.outputs.ready == 'true') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -419,7 +419,7 @@ jobs:
               entrypoint = manifest['developmentPreview']['entrypoint']
               title = 'Enter the Motion Studio development preview'
               notice = 'DEVELOPMENT PREVIEW — incomplete and subject to change'
-          target = './' + entrypoint.replace('\\\\', '/')
+          target = './' + entrypoint.replace(chr(92), '/')
           safe_target = html.escape(target, quote=True)
           safe_title = html.escape(title)
           page = f'''<!doctype html>
