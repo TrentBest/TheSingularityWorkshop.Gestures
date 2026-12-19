@@ -1,5 +1,7 @@
 # Integration Contract
 
+**Technology constraint:** all consumers must follow the [Workshop Technology Sovereignty Policy](TECHNOLOGY_POLICY.md). Do not introduce Three.js or another third-party renderer/engine to consume Gestures; use the Workshop-owned Renderer/Visualize/host path after verifying its actual contract.
+
 ## raWWar
 
 raWWar owns game-specific behavior and authoritative world state. A soldier's behavior decides that boarding is needed; the vehicle capability provides the physical procedure and interaction anchors. Simulation/behavior code handles approach movement, alignment, collision authority, interruption, and the authoritative state transition when the procedure succeeds or fails.
