@@ -3,7 +3,7 @@ using System.Collections.ObjectModel;
 namespace TheSingularityWorkshop.Gestures;
 
 /// <summary>
-/// Bounded per-identity variation for one provider-named motion track.
+/// Bounded per-identity tempo, phase, and translation-amplitude variation for one provider-named motion track.
 /// </summary>
 public sealed record GestureTrackVariationRange
 {
