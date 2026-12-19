@@ -38,7 +38,8 @@ public static class SoccerGestureCatalog
                 ("head", At(0, 1.83f, .40f)), ("support_foot", At(-.16f, 0, .58f)),
                 ("striking_knee", At(.16f, .48f, .58f)), ("striking_foot", At(.16f, .02f, .62f)),
                 ("left_hand", At(-.48f, 1.28f, .38f)), ("right_hand", At(.48f, 1.28f, .38f)))
-        ]);
+        ],
+        [new GestureAnchor("ball-contact", "striking_foot", PoseTransform.Identity)]);
 
     /// <summary>Longer backswing and stronger whole-body drive for a shot.</summary>
     public static GestureDefinition Shot { get; } = new(
@@ -69,7 +70,8 @@ public static class SoccerGestureCatalog
                 ("head", At(0, 1.86f, .70f)), ("support_foot", At(-.18f, 0, .74f)),
                 ("striking_knee", At(.18f, .50f, .78f)), ("striking_foot", At(.18f, .02f, .82f)),
                 ("left_hand", At(-.58f, 1.30f, .68f)), ("right_hand", At(.58f, 1.30f, .68f)))
-        ]);
+        ],
+        [new GestureAnchor("ball-contact", "striking_foot", PoseTransform.Identity)]);
 
     /// <summary>High chambered martial-arts kick with guard, extension, counterbalance, and retraction.</summary>
     public static GestureDefinition KungFuKick { get; } = new(
@@ -103,7 +105,8 @@ public static class SoccerGestureCatalog
                 ("head", At(0, 1.86f, .12f)), ("support_foot", At(-.18f, 0, .38f)),
                 ("striking_knee", At(.18f, .52f, .12f)), ("striking_foot", At(.18f, .02f, .02f)),
                 ("left_hand", At(-.48f, 1.58f, .18f)), ("right_hand", At(.48f, 1.58f, .18f)))
-        ]);
+        ],
+        [new GestureAnchor("impact-point", "striking_foot", PoseTransform.Identity)]);
 
     /// <summary>Protective flinch: head ducks while both forearms rise toward the face.</summary>
     public static GestureDefinition FaceProtection { get; } = new(
@@ -158,6 +161,10 @@ public static class SoccerGestureCatalog
                 ("root", At(0, 0, .18f)), ("pelvis", At(0, .94f, .18f)), ("torso", At(0, 1.42f, .28f)),
                 ("head", At(0, 1.86f, .30f)), ("left_hand", At(-.34f, 1.62f, .72f)),
                 ("right_hand", At(.34f, 1.62f, .72f)))
+        ],
+        [
+            new GestureAnchor("ball-release-left", "left_hand", PoseTransform.Identity),
+            new GestureAnchor("ball-release-right", "right_hand", PoseTransform.Identity)
         ]);
 
     /// <summary>Brief backward recoil and protective arm response to an unexpected contact.</summary>
@@ -205,6 +212,51 @@ public static class SoccerGestureCatalog
                 ("head", At(0, 1.86f, .02f)), ("support_foot", At(-.16f, 0, 0)),
                 ("striking_foot", At(.16f, 0, .18f)), ("left_hand", At(-.48f, 1.28f, 0)),
                 ("right_hand", At(.48f, 1.28f, 0)))
+        ]);
+
+    /// <summary>Ordered pass phases with an explicit striking-foot/ball contact window.</summary>
+    public static GestureActionProcedure PassAction { get; } = new(
+        "soccer.pass.action",
+        "1",
+        [
+            new GestureActionPhase("backswing", 0, "striking_foot", "ball-contact", 0d, .42d, "pass-backswing-complete"),
+            new GestureActionPhase("contact", 1, "striking_foot", "ball-contact", .42d, .58d, "pass-ball-contact-observed"),
+            new GestureActionPhase("follow-through", 2, "striking_foot", "ball-contact", .58d, 1d, "pass-follow-through-complete")
+        ]);
+
+    /// <summary>Shot phases expose a longer contact window for the consumer's Physics adapter.</summary>
+    public static GestureActionProcedure ShotAction { get; } = new(
+        "soccer.shot.action",
+        "1",
+        [
+            new GestureActionPhase("backswing", 0, "striking_foot", "ball-contact", 0d, .4d, "shot-backswing-complete"),
+            new GestureActionPhase("contact", 1, "striking_foot", "ball-contact", .4d, .62d, "shot-ball-contact-observed"),
+            new GestureActionPhase("follow-through", 2, "striking_foot", "ball-contact", .62d, 1d, "shot-follow-through-complete")
+        ]);
+
+    /// <summary>Martial-arts kick exposes its own impact effector and timing window.</summary>
+    public static GestureActionProcedure KungFuKickAction { get; } = new(
+        "soccer.kung-fu-kick.action",
+        "1",
+        [
+            new GestureActionPhase("chamber", 0, "striking_foot", "impact-point", 0d, .42d, "kick-chamber-complete"),
+            new GestureActionPhase("impact", 1, "striking_foot", "impact-point", .42d, .66d, "kick-impact-observed"),
+            new GestureActionPhase("retraction", 2, "striking_foot", "impact-point", .66d, 1d, "kick-retraction-complete")
+        ]);
+
+    /// <summary>Two-hand release phases must be observed within a bounded synchronization skew.</summary>
+    public static GestureActionProcedure ThrowInAction { get; } = new(
+        "soccer.throw-in.action",
+        "1",
+        [
+            new GestureActionPhase("left-hand-release", 0, "left_hand", "ball-release-left", .35d, .75d, "throw-in-left-release"),
+            new GestureActionPhase("right-hand-release", 1, "right_hand", "ball-release-right", .35d, .75d, "throw-in-right-release")
+        ],
+        [
+            new GestureActionSynchronizationGroup(
+                "two-hand-ball-release",
+                ["left-hand-release", "right-hand-release"],
+                maximumTriggerSkewNanoseconds: 50_000_000)
         ]);
 
     /// <summary>Desired grounded ball path for a pass; Physics resolves the achieved path.</summary>
