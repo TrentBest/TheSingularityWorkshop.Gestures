@@ -17,7 +17,7 @@
 | Gesture observations | GestureObservationEvent | [Multi-Participant Choreography](MULTI_PARTICIPANT_CHOREOGRAPHY.md) | Observation-event tests | Event data only; no event bus or universal social/perception engine |
 | MicroBundle adapters | src/TheSingularityWorkshop.Gestures.MicroBundles | [MicroBundle Composition](GESTURE_MICROBUNDLE_COMPOSITION.md) | Adapter and composition integration tests | Uses declared MicroBundleDomain/FSM_COS boundaries; no ownership of composition kernel |
 | Articulated creature fixtures | Rabbit and feline fixture tests under tests | [Rabbit Fixture](RABBIT_ARTICULATED_GESTURE_FIXTURE.md), [Feline Fixture](FELINE_ARTICULATED_GESTURE_FIXTURE.md), [Divergent Rigs](MOTION_DOMAIN_AND_DIVERGENT_RIGS.md) | Fixture-specific tests | Named transform vocabulary/evaluator proof; not canonical armature, hierarchy composer, physical gait, or production consumer adapter |
-| Documentation and visual evidence | docs/assets, documentation source generators/tools where present | [Gallery](GALLERY.md), [SVG Provenance](SVG_PROVENANCE_STANDARD.md), [Documentation Index](DOCUMENTATION_INDEX.md) | Relevant workflow validation and generator tests | Per-asset provenance varies; conceptual visuals must remain labelled |
+| Documentation and visual evidence | docs/assets, documentation source generators/tools where present | [Legacy Evidence Page](index.html), [SVG Provenance](SVG_PROVENANCE_STANDARD.md), [Documentation Index](DOCUMENTATION_INDEX.md) | Relevant workflow validation and generator tests | Per-asset provenance varies; conceptual visuals must remain labelled |
 
 ## UML and use-case coverage
 
