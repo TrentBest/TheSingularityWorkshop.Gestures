@@ -35,7 +35,7 @@ public sealed class CanidGestureCatalogTests
             // Quaternion interpolation/normalization can differ by a few float ULPs
             // at the closed endpoints even when the represented orientation is equal.
             var orientationAgreement = MathF.Abs(Quaternion.Dot(startPose.Rotation, endPose.Rotation));
-            Assert.InRange(1f - orientationAgreement, 0f, 1e-6f);
+            Assert.InRange(MathF.Abs(1f - orientationAgreement), 0f, 1e-6f);
         }
     }
 
