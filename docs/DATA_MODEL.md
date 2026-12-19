@@ -33,6 +33,16 @@ EvaluatedPose contains normalized progress, a completion indication based on ela
 
 The root offset is a presentation input, not a command to move the authoritative entity. If gameplay requires actual locomotion, that must be computed and committed by the simulation/behavior layer.
 
+## Inspectable motion traces
+
+`GestureMotionTraceSampler.Sample` evaluates a definition at a bounded number of evenly spaced elapsed-time samples across the closed interval from zero through the requested duration. It returns:
+
+- ordered `EvaluatedPose` snapshots, suitable for rendering translucent solid configurations;
+- one `GestureTransformTrack` per provider-named transform, each containing elapsed time, normalized progress, and the exact local transform sampled at that instant;
+- stable ordinal track ordering and lookup by transform name.
+
+This is a disposable inspection result. It does not change the definition or playback, infer a parent/child rig hierarchy, compose local values into world space, derive force, or claim that Physics achieved the requested path. Renderer/Visualize owns track colors, line rendering, ghost-pose density, blending, and observer-relative detail. The complete boundary is described in [Gesture Motion Traces](GESTURE_MOTION_TRACES.md).
+
 ## Deliberately not frozen yet
 
 The first model intentionally does not define a universal humanoid bone schema, collision or IK solving, event tracks, a GPU texture/buffer layout, network serialization, a full constraint solver, or automatic FSM construction. These require concrete consumer scenarios and tests before they become package commitments.
