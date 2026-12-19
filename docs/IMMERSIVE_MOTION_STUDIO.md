@@ -24,7 +24,7 @@ The experience should feel like a place in the Workshop universe—not a website
 - Preserve accessibility: keyboard navigation, visible focus, readable contrast, captions/transcripts for optional voice, and a skip/exit route.
 - Use the shared Workshop scene grammar and story records supplied by StoryBuilder. Do not invent destination IDs, character names, scene IDs, dialogue, or chronology in this repository.
 - Use Renderer/Visualize or an existing host's real scene contracts where they fit. Do not create a second rendering framework merely to make a demo.
-- The Pages workflow may package and validate the experience artifact. Deployment remains a separate, explicitly authorized action.
+- The owner has pre-authorized automatic GitHub Pages deployment for accepted `development` pushes through CiAi. CI remains fail-closed until the complete immersive acceptance gate passes; the manual recovery workflow remains an explicit `deploy: true` action.
 
 ## Existing 3D substrate to build on
 
@@ -118,7 +118,7 @@ No runtime dependency should be introduced merely to display a link or share sto
 5. **Multi-actor demonstration:** reuse real scheduler/evaluator output, stable identities, and measured cohort workloads.
 6. **Physics handoff:** coordinate with Physics owners and compare requested with achieved state only after the contract and tests exist.
 7. **Renderer/Visualize integration:** use existing observer and scene/frame contracts, with explicit CPU/GPU and presentation provenance.
-8. **Exact-head validation:** browser acceptance, source tests, accessibility checks, fixture parity, Pages artifact assembly, and provenance all pass on the same commit. Only then request explicit deployment authorization.
+8. **Exact-head validation:** browser acceptance, source tests, accessibility checks, fixture parity, Pages artifact assembly, and provenance all pass on the same commit. Once the gate passes, the owner's standing authorization allows that successful `development` push to deploy through CiAi automatically.
 
 ## Acceptance gate — this is not a webpage
 
@@ -142,7 +142,7 @@ The experience is not ready merely because the HTML validates or Pages uploads a
 - Host input capture, device mapping, action lifecycle adjudication, articulated joint contract/IK, and Physics achieved-state handoff: not yet implemented as complete Gestures runtime capabilities.
 - Current docs/index.html and docs/motion-studio.html: legacy conventional HTML/2D-canvas evidence surfaces; not accepted as the final visitor experience.
 - StoryBuilder destination identity, scene/beat canon, and route: requested in [StoryBuilder #21](https://github.com/TrentBest/StoryBuilder/issues/21); awaiting canonical response.
-- Pages deployment: not authorized and not performed.
+- Pages deployment: automatic `development`-push deployment is owner-authorized after full acceptance; the current candidate is not ready, so no deployment has occurred.
 - Publication manifest: [docs/experience-manifest.json](experience-manifest.json) remains `readiness: planned`. The normal and manual recovery workflows both fail closed; they will not assemble or deploy the legacy HTML site.
 - Gate evidence: [CI run #49025742251](https://github.com/TrentBest/TheSingularityWorkshop.Gestures/actions/runs/49025742251) passed build/tests/package creation and generated-evidence checks at source commit `d914c4e`. The Pages-readiness job succeeded but correctly reported missing 3D/acceptance criteria; Pages artifact preparation, deployment, and NuGet publication were skipped. The branch's later changes are generated Sith Policy evidence only.
 
