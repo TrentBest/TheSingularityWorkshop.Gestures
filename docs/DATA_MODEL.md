@@ -33,6 +33,10 @@ EvaluatedPose contains normalized progress, a completion indication based on ela
 
 The root offset is a presentation input, not a command to move the authoritative entity. If gameplay requires actual locomotion, that must be computed and committed by the simulation/behavior layer.
 
+## Per-track variation ranges
+
+`GestureTrackVariationProfile` maps provider-named transforms to immutable `GestureTrackVariationRange` values. Each range defines a bounded normalized progression offset and a bounded translation-amplitude multiplier. The CPU evaluator derives deterministic samples from the stable transform name and playback channel seed, applies the configured range, and reports each track's effective progression in `EvaluatedPose.TransformProgress`. Unconfigured tracks retain the global variation defaults. A wider progression range permits more individual phase divergence; a zero-width range keeps the track on the ideal global progression.
+
 ## Inspectable motion traces
 
 `GestureMotionTraceSampler.Sample` evaluates a definition at a bounded number of evenly spaced elapsed-time samples across the closed interval from zero through the requested duration. It returns:
