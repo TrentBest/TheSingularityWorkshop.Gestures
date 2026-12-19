@@ -1,0 +1,177 @@
+# Consumer quickstart — source-backed Gestures contracts
+
+This guide is the smallest external-consumer entry point for the public API currently implemented on `development`. It deliberately describes executable contracts rather than future plans.
+
+## Package and target
+
+- Project: `TheSingularityWorkshop.Gestures`
+- Target framework: `.NET 10` (`net10.0`)
+- Namespace: `TheSingularityWorkshop.Gestures`
+- Core dependencies: .NET / `System.Numerics`; no Unity, WPF, Renderer, Visualize, Physics, or FSM_API dependency is required.
+
+Build the repository with the .NET 10 SDK:
+
+```bash
+dotnet restore TheSingularityWorkshop.Gestures.slnx
+dotnet build TheSingularityWorkshop.Gestures.slnx --configuration Release --no-restore
+dotnet test TheSingularityWorkshop.Gestures.slnx --configuration Release --no-build
+```
+
+The package is not published by this guide. NuGet publication remains a separately governed maintainer action.
+
+## 1. Define and evaluate a procedure
+
+A `GestureDefinition` is an immutable, engine-neutral set of normalized `GestureKeyframe` values and optional semantic `GestureAnchor` values. Keyframes must start at 0, end at 1, and increase strictly. Each frame maps stable transform names to `PoseTransform` values.
+
+```csharp
+using System.Numerics;
+using TheSingularityWorkshop.Gestures;
+
+var gesture = new GestureDefinition(
+    "locomotion.walk.reference",
+    [
+        new GestureKeyframe(0d, new Dictionary<string, PoseTransform>
+        {
+            ["root"] = PoseTransform.Identity,
+            ["left-foot"] = new PoseTransform(
+                new Vector3(-0.15f, 0f, 0f), Quaternion.Identity, Vector3.One),
+            ["right-foot"] = new PoseTransform(
+                new Vector3(0.15f, 0f, 0f), Quaternion.Identity, Vector3.One)
+        }),
+        new GestureKeyframe(1d, new Dictionary<string, PoseTransform>
+        {
+            ["root"] = PoseTransform.Identity,
+            ["left-foot"] = new PoseTransform(
+                new Vector3(0.15f, 0f, 0f), Quaternion.Identity, Vector3.One),
+            ["right-foot"] = new PoseTransform(
+                new Vector3(-0.15f, 0f, 0f), Quaternion.Identity, Vector3.One)
+        })
+    ],
+    [
+        new GestureAnchor("ground-contact", "root", PoseTransform.Identity)
+    ]);
+
+var variation = new GestureVariation
+{
+    MaximumSpeedDeviation = 0.08d,
+    MaximumLateralOffset = 0.025f,
+    MaximumLocalTranslationAmplitudeDeviation = 0.05f
+};
+
+var playback = new GesturePlayback(
+    gesture,
+    durationSeconds: 1.2d,
+    variation,
+    identitySeed: 0xC0FFEEUL);
+
+EvaluatedPose initialPose = playback.Start();
+EvaluatedPose nextPose = playback.Advance(1d / 60d);
+
+PoseTransform root = nextPose.LocalTransforms["root"];
+Vector3 presentationOffset = nextPose.RootOffset;
+bool complete = nextPose.IsComplete;
+```
+
+The evaluator linearly interpolates translation and scale and uses quaternion spherical interpolation for rotation. Variation is deterministic for the supplied identity seed and bounded by the declared profile. `EvaluatedPose` contains local transform output, normalized progress, completion status, and a separate root/presentation offset.
+
+The host supplies time. `GesturePlayback` is a single-use caller-driven coordinator with `Ready`, `Playing`, `Paused`, `Completed`, and `Cancelled` states. It does not run a clock, resolve anchors, blend competing procedures, or decide whether a physical action succeeded.
+
+For stateless sampling, use `GestureEvaluator.Evaluate(definition, elapsedSeconds, durationSeconds, variation, identitySeed)`. Use `EvaluateWithSample` when the host already owns stable unit samples.
+
+## 2. Discover provider offers and filter actor eligibility
+
+Provider discovery metadata and concrete offers are distinct. `GestureTargetDiscovery.Find` matches provider-declared target profiles by exact target kind and required capability names, then returns stable ordering. Its result index is local to that query result; persist provider/offer/version identity instead.
+
+```csharp
+var profiles = new[]
+{
+    new GestureTargetProfile(
+        providerId: "workshop.vehicle.tank",
+        offerId: "crew-entry",
+        version: "1",
+        targetKind: "tracked-vehicle",
+        capabilities: ["climb", "vehicle-entry"],
+        gestureIds: ["vehicle.enter"])
+};
+
+var matches = GestureTargetDiscovery.Find(
+    profiles,
+    new GestureTargetQuery(
+        targetKind: "tracked-vehicle",
+        requiredCapabilities: ["vehicle-entry"]));
+```
+
+For a concrete `GestureOffer`, `GestureOfferSelector.Evaluate` checks whether all required actor capabilities and semantic anchor names are present. It returns eligible offers and rejected offers with explicit missing requirements.
+
+```csharp
+var offer = new GestureOffer(
+    gesture,
+    requiredActorCapabilities: ["walk"],
+    requiredAnchorNames: ["ground-contact"]);
+
+GestureOfferSelection selection = GestureOfferSelector.Evaluate(
+    [offer],
+    actorCapabilities: ["walk", "climb"],
+    availableAnchorNames: ["ground-contact"]);
+
+bool eligible = selection.Eligible.Count == 1;
+```
+
+This is eligibility filtering, not actor intent, ranking, authorization, concrete rig registration, anchor-transform resolution, scheduling, or proof of physical reachability.
+
+## 3. Describe a multi-effector action
+
+`GestureActionProcedure` is an immutable, validated definition of ordered phases. A phase names an effector, semantic anchor, normalized availability interval, and opaque host-defined completion-evidence key. Optional synchronization groups declare which phase trigger timestamps the host must compare and the maximum permitted skew in nanoseconds.
+
+```csharp
+var action = new GestureActionProcedure(
+    id: "mechanism.two-hand-pull",
+    version: "1",
+    phases:
+    [
+        new GestureActionPhase(
+            "left-grip", 0, "left-hand", "left-handle",
+            0.0d, 0.35d, "left-grip-confirmed"),
+        new GestureActionPhase(
+            "right-grip", 1, "right-hand", "right-handle",
+            0.0d, 0.35d, "right-grip-confirmed"),
+        new GestureActionPhase(
+            "pull", 2, "both-hands", "lever-travel",
+            0.35d, 1.0d, "lever-travel-confirmed")
+    ],
+    synchronizationGroups:
+    [
+        new GestureActionSynchronizationGroup(
+            "two-hand-grip",
+            ["left-grip", "right-grip"],
+            maximumTriggerSkewNanoseconds: 50_000_000)
+    ]);
+```
+
+The definition validates phase order/identity, synchronization membership, and timing bounds. It does not capture input, compare live timestamps, authorize the action, advance an execution session, or establish a successful pull. The host owns observations and policy; Physics owns contact, forces, mechanism movement, and physical outcomes.
+
+## Ownership and non-guarantees
+
+| Concern | Owner |
+| --- | --- |
+| Reusable procedure definitions, deterministic reference evaluation, bounded identity variation, offer eligibility, action-phase definitions | Gestures |
+| Input devices, coordinate/time conversion, actor intent, authorization, anchor-to-instance mapping, scheduling and evidence collection | Host / consumer |
+| Forces, collisions, contact, support, achieved movement and physical success | Physics |
+| Lifecycle supervision when required by the application | Consumer / FSM_API |
+| Observer-relative fidelity and representation | Renderer |
+| GPU-facing scene manifestation | Visualize |
+| Scene canon, characters, beats and visitor route | StoryBuilder |
+
+The current base evaluator returns independently named local transforms. It does not automatically compose a 3D hierarchy, retarget arbitrary rigs, solve general 3D IK, run a crowd solver, execute a GPU path, or simulate physical contact. Separate planar/stateful IK work is research/prototype scope and must not be mistaken for a general articulated runtime.
+
+## Related source-backed contracts
+
+- [Data model](DATA_MODEL.md)
+- [Gesture evaluation lifecycle](GESTURE_EVALUATION_LIFECYCLE.md)
+- [Provider-offer selection](GESTURE_OFFER_SELECTION.md)
+- [Non-humanoid discovery and batch registration](NON_HUMANOID_GESTURE_DISCOVERY_AND_BATCH_REGISTRATION.md)
+- [Provider-driven capability acquisition and crewing](PROVIDER_DRIVEN_CAPABILITY_ACQUISITION_AND_CREWING.md)
+- [Domain completion criteria](DOMAIN_COMPLETION_CRITERIA.md)
+- [Immersive Motion Studio experience contract](IMMERSIVE_MOTION_STUDIO.md)
+
+When source and documentation disagree, the implementation and its tests are authoritative; update this guide and the domain map together rather than expanding the claim.
