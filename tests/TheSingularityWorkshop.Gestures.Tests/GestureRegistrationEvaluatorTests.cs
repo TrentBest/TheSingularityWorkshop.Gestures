@@ -16,7 +16,7 @@ public sealed class GestureRegistrationEvaluatorTests
         Assert.True(result.IsCompatible);
         Assert.Equal("squad-actor-01", result.ActorInstanceId);
         Assert.Equal("barracks-instance-7", result.TargetInstanceId);
-        Assert.Equal("barracks.registration", result.Profile.RegistrationGestureId);
+        Assert.Equal("tank.crew.register", result.Profile.RegistrationGestureId);
         Assert.Empty(result.MissingAnchorNames);
         Assert.Empty(result.MissingEffectorIds);
     }
