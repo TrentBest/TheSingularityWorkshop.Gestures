@@ -18,6 +18,8 @@ This repository follows the two-branch Sith policy:
 - **`master`** is the release-aligned branch and preserves the last published/released state. It is not the place for ongoing development work.
 
 Keep routine changes on `development`. Promotion to `master`, package publication, and external releases are separate governed actions. Successful `development` pushes run a Pages-readiness check, but no Pages artifact is assembled until `docs/experience-manifest.json` marks the full-screen 3D experience ready and every acceptance gate passes. The canonical build workflow and manual recovery workflow both fail closed against the legacy webpage. Even after readiness, deployment requires an explicit `deploy: true` dispatch through CiAi. Site deployment does not change the roles of the two branches.
+
+**Technology sovereignty is mandatory:** GitHub and the owner's OpenClaw are the only permitted external platforms/services; the product technology stack is Workshop-owned. **Three.js and third-party engines/renderers are prohibited.** Do not scaffold, recommend, CDN-load, or add them to consumer examples. Read the [Technology Sovereignty Policy](docs/TECHNOLOGY_POLICY.md), [Documentation Index](docs/DOCUMENTATION_INDEX.md), and [Implementation/Documentation Matrix](docs/IMPLEMENTATION_DOCUMENTATION_MATRIX.md) before contributing. The shared editorial and evidence contract is the [FSM_COS Documentation Standard](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/development/DOCUMENTATION_STANDARD.md).
 **Procedural physical action, represented as data and evaluated deterministically.**
 
 **SURPS sourcebooks:** [Browse the Gestures domain catalogue](docs/books/index.md) — procedural evaluation and embodied provider selection.
