@@ -76,6 +76,23 @@ The evaluator linearly interpolates translation and scale and uses quaternion sp
 
 The host supplies time. `GesturePlayback` is a single-use caller-driven coordinator with `Ready`, `Playing`, `Paused`, `Completed`, and `Cancelled` states. It does not run a clock, resolve anchors, blend competing procedures, or decide whether a physical action succeeded.
 
+To inspect the full movement over time, sample the same reference evaluator into solid poses and one trajectory per named transform:
+
+```csharp
+GestureMotionTrace trace = GestureMotionTraceSampler.Sample(
+    gesture,
+    durationSeconds: 1.2d,
+    sampleCount: 120,
+    variation: variation,
+    identitySeed: 0xC0FFEEUL);
+
+IReadOnlyList<EvaluatedPose> ghostPoses = trace.Poses;
+IReadOnlyList<GestureTransformTrack> pointTracks = trace.Tracks;
+GestureTransformTrack leftFootPath = trace.TracksByTransform["left-foot"];
+```
+
+The sampler includes both elapsed-time endpoints, bounds the trace to 4,096 samples, and preserves the exact local transform values from each pose. Track identity is the provider's transform name; Renderer/Visualize assigns colors and renders trails/ghosts. The trace remains local requested motion, not a composed world-space path or Physics-achieved state. See [Gesture Motion Traces](GESTURE_MOTION_TRACES.md).
+
 For stateless sampling, use `GestureEvaluator.Evaluate(definition, elapsedSeconds, durationSeconds, variation, identitySeed)`. Use `EvaluateWithSample` when the host already owns stable unit samples.
 
 ## 2. Discover provider offers and filter actor eligibility
