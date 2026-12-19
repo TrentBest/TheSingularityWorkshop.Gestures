@@ -8,7 +8,8 @@
     "host": "github-pages",
     "hostIsDeliveryOnly": true,
     "developmentPushAutoDeployAuthorized": true,
-    "deploymentRequiresExplicitAuthorization": false
+    "deploymentRequiresExplicitAuthorization": false,
+    "developmentPreviewAutoDeployAuthorized": true
   },
   "storyBuilder": {
     "coordinationIssue": "https://github.com/TrentBest/StoryBuilder/issues/21",
@@ -27,5 +28,12 @@
     "storyBuilderReferencesValidated": false,
     "evidenceVault": false,
     "noAudioFallback": false
+  },
+  "developmentPreview": {
+    "enabled": false,
+    "experienceType": "immersive-3d",
+    "entrypoint": "immersive-motion-studio.html",
+    "rendererProvider": "visualize.browser-submission.v1",
+    "status": "awaiting-visualize-backed-entrypoint"
   }
 }
