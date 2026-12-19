@@ -135,3 +135,19 @@ See [Domain Completion Criteria](DOMAIN_COMPLETION_CRITERIA.md) for the explicit
 Before publishing: CI build, tests, and package artifact must pass; public API and warning review must complete; dependencies and package contents must be audited; version increment must be reviewed; README and XML API documentation must be accurate; and the maintainer must explicitly authorize publication.
 
 A green build alone does not mean the Gesture schema is frozen or that GPU parity has been demonstrated.
+
+
+## Rabbit and soldier consumer vertical slices
+
+- [ ] Validate a consumer-owned rabbit transform mapping against the actual SingularityBunnies model; report missing/ambiguous roles rather than silently retargeting.
+- [ ] Implement deterministic rabbit rest/crouch and listening procedures, including independently evaluated left/right ear response.
+- [ ] Implement and test one rabbit-specific gather → hindlimb launch → airborne tuck → forepaw-first contact request → hindquarter follow-through → settle cycle.
+- [ ] Verify rabbit phase continuity, bounded excursions, stable identity-derived variation, replay, population order independence, and compact observer-tier projection.
+- [ ] Keep FSM_API authoritative for rabbit/per-part state and Physics authoritative for contact, impulses, balance, and achieved motion.
+- [ ] Extend the existing soldier tactical-advance fixture into a small procedure example with explicit phases and supported interruption boundaries; preserve raWWar ownership of intent, formation, tactical rules, and consequences.
+- [ ] Compare the two consumer adapters and extract only proven shared procedure/evaluation concepts; do not freeze a universal skeleton schema.
+- [ ] Generate Motion Studio exhibits from actual evaluator outputs and test evidence; label conceptual/synthetic/planned artifacts accurately.
+- [ ] Coordinate StoryBuilder-owned destination, route, scene and beat identities through the shared authored-scene contract; keep narrative canon out of Gestures.
+- [ ] Validate the full-screen 3D Pages artifact and CiAi readiness gates. Deployment remains separately owner-authorized.
+
+See [Rabbit and Soldier Consumer Vertical Slices](RABBIT_AND_SOLDIER_CONSUMER_VERTICAL_SLICES.md) for ownership, procedure vocabulary, test expectations, and acceptance order.
