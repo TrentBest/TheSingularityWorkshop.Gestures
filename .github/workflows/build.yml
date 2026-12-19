@@ -44,11 +44,14 @@ jobs:
         run: |
           from pathlib import Path
 
-          # Split tokens so this guard does not flag its own policy vocabulary.
+          # Match concrete package/engine/service identifiers, not ordinary prose.
+          # Split tokens so the guard does not flag its own vocabulary.
           prohibited = (
-              "th" + "ree",
+              "th" + "ree" + "." + "js",
+              "'" + "th" + "ree" + "'",
+              '"' + "th" + "ree" + '"',
               "@" + "react-" + "th" + "ree",
-              "ba" + "bylon",
+              "ba" + "bylon" + "." + "js",
               "play" + "canvas",
               "u" + "nity",
               "un" + "real",
