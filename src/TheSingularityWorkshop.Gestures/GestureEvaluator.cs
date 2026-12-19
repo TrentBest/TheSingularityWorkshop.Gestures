@@ -7,9 +7,9 @@ public static class GestureEvaluator
 {
     /// <summary>Evaluates a Gesture at elapsed time using stable identity-derived variation.</summary>
     /// <remarks>
-    /// Identity variation is constant for the playback: speed, root offset, and each
-    /// named transform's translation amplitude are derived from stable identity keys.
-    /// It must not be re-rolled per frame.
+    /// Identity variation is constant for the playback. Global speed/root variation and
+    /// each named transform's phase/amplitude channels are derived from stable identity keys;
+    /// they are never re-rolled per frame.
     /// </remarks>
     public static EvaluatedPose Evaluate(
         GestureDefinition definition,
@@ -28,8 +28,8 @@ public static class GestureEvaluator
     /// <summary>Evaluates a Gesture using deterministic unit samples supplied by the caller.</summary>
     /// <remarks>
     /// Supply samples derived from stable keys such as entity identity, logical tick,
-    /// and channel purpose. ChannelSeed should remain stable for the playback so each
-    /// named transform receives a repeatable amplitude fingerprint.
+    /// and channel purpose. ChannelSeed remains stable for the playback so each named
+    /// transform receives a repeatable phase/amplitude fingerprint.
     /// </remarks>
     public static EvaluatedPose EvaluateWithSample(
         GestureDefinition definition,
@@ -50,70 +50,100 @@ public static class GestureEvaluator
         var speed = 1d + ((sample.SpeedUnit * 2d - 1d) * variation.MaximumSpeedDeviation);
         var progress = Math.Clamp(Math.Max(0d, elapsedSeconds) * speed / durationSeconds, 0d, 1d);
 
-        var rightIndex = 1;
-        while (rightIndex < definition.Keyframes.Count - 1 && definition.Keyframes[rightIndex].Time < progress)
-            rightIndex++;
-        var left = definition.Keyframes[rightIndex - 1];
-        var right = definition.Keyframes[rightIndex];
-        var segmentLength = right.Time - left.Time;
-        var amount = segmentLength <= 0d ? 1f : (float)((progress - left.Time) / segmentLength);
+        var transforms = new Dictionary<string, PoseTransform>(StringComparer.Ordinal);
+        var transformProgress = new Dictionary<string, double>(StringComparer.Ordinal);
+        var transformNames = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var keyframe in definition.Keyframes)
+            foreach (var name in keyframe.LocalTransforms.Keys)
+                transformNames.Add(name);
 
-        var transforms = new Dictionary<string, PoseTransform>(
-            left.LocalTransforms.Count,
-            StringComparer.Ordinal);
-        foreach (var pair in left.LocalTransforms)
+        foreach (var transformName in transformNames)
         {
-            var to = right.LocalTransforms.TryGetValue(pair.Key, out var toPose)
-                ? toPose
-                : pair.Value;
-            transforms.Add(pair.Key, PoseTransform.Interpolate(pair.Value, to, amount));
-        }
+            var channel = Mix(sample.ChannelSeed ^ StableHash(transformName));
+            var amplitudeUnit = ToUnitInterval(channel);
+            var phaseUnit = ToUnitInterval(Mix(channel ^ 0xD1B54A32D192ED03UL));
 
-        foreach (var pair in right.LocalTransforms)
-        {
-            if (left.LocalTransforms.ContainsKey(pair.Key))
+            GestureTrackVariationRange? trackRange = null;
+            variation.TrackProfile?.TryGetRange(transformName, out trackRange!);
+
+            var phaseOffset = trackRange is null
+                ? 0d
+                : trackRange.MinimumProgressOffset +
+                  ((trackRange.MaximumProgressOffset - trackRange.MinimumProgressOffset) * phaseUnit);
+            var trackProgress = Math.Clamp(progress + phaseOffset, 0d, 1d);
+
+            if (!TryEvaluateTransform(definition, transformName, trackProgress, out var pose))
                 continue;
 
-            transforms.Add(
-                pair.Key,
-                PoseTransform.Interpolate(pair.Value, pair.Value, amount));
-        }
+            var amplitude = trackRange is null
+                ? 1f + ((float)(amplitudeUnit * 2d - 1d) * variation.MaximumLocalTranslationAmplitudeDeviation)
+                : trackRange.MinimumTranslationAmplitude +
+                  ((trackRange.MaximumTranslationAmplitude - trackRange.MinimumTranslationAmplitude) * (float)amplitudeUnit);
 
-        if (variation.MaximumLocalTranslationAmplitudeDeviation > 0f)
-            ApplyTranslationAmplitudeVariation(definition, transforms, sample.ChannelSeed,
-                variation.MaximumLocalTranslationAmplitudeDeviation);
-
-        var lateral = (float)((sample.LateralUnit * 2d - 1d) * variation.MaximumLateralOffset);
-        return new EvaluatedPose(progress, progress >= 1d, transforms, new Vector3(lateral, 0f, 0f));
-    }
-
-    private static void ApplyTranslationAmplitudeVariation(
-        GestureDefinition definition,
-        Dictionary<string, PoseTransform> transforms,
-        ulong channelSeed,
-        float maximumDeviation)
-    {
-        foreach (var pair in transforms.ToArray())
-        {
-            PoseTransform? baseline = null;
-            foreach (var frame in definition.Keyframes)
+            if (amplitude != 1f)
             {
-                if (!frame.LocalTransforms.TryGetValue(pair.Key, out var first))
-                    continue;
-                baseline = first;
-                break;
+                var origin = FindFirstTransform(definition, transformName);
+                var position = origin.Position + ((pose.Position - origin.Position) * amplitude);
+                pose = new PoseTransform(position, pose.Rotation, pose.Scale);
             }
 
-            if (baseline is not { } origin)
-                continue;
-
-            var channel = Mix(channelSeed ^ StableHash(pair.Key));
-            var unit = ToUnitInterval(channel);
-            var amplitude = (float)(1d + ((unit * 2d - 1d) * maximumDeviation));
-            var pose = pair.Value;
-            var position = origin.Position + ((pose.Position - origin.Position) * amplitude);
-            transforms[pair.Key] = new PoseTransform(position, pose.Rotation, pose.Scale);
+            transforms.Add(transformName, pose);
+            transformProgress.Add(transformName, trackProgress);
         }
+
+        var lateral = (float)((sample.LateralUnit * 2d - 1d) * variation.MaximumLateralOffset);
+        return new EvaluatedPose(progress, progress >= 1d, transforms, transformProgress,
+            new Vector3(lateral, 0f, 0f));
+    }
+
+    private static bool TryEvaluateTransform(
+        GestureDefinition definition,
+        string transformName,
+        double progress,
+        out PoseTransform transform)
+    {
+        var rightIndex = 1;
+        while (rightIndex < definition.Keyframes.Count - 1 &&
+               definition.Keyframes[rightIndex].Time < progress)
+            rightIndex++;
+
+        var left = definition.Keyframes[rightIndex - 1];
+        var right = definition.Keyframes[rightIndex];
+        var hasLeft = left.LocalTransforms.TryGetValue(transformName, out var from);
+        var hasRight = right.LocalTransforms.TryGetValue(transformName, out var to);
+
+        if (!hasLeft && !hasRight)
+        {
+            transform = default;
+            return false;
+        }
+
+        if (!hasLeft)
+        {
+            transform = to;
+            return true;
+        }
+
+        if (!hasRight)
+        {
+            transform = from;
+            return true;
+        }
+
+        var segmentLength = right.Time - left.Time;
+        var amount = segmentLength <= 0d ? 1f : (float)((progress - left.Time) / segmentLength);
+        transform = PoseTransform.Interpolate(from, to, amount);
+        return true;
+    }
+
+    private static PoseTransform FindFirstTransform(GestureDefinition definition, string transformName)
+    {
+        foreach (var keyframe in definition.Keyframes)
+            if (keyframe.LocalTransforms.TryGetValue(transformName, out var transform))
+                return transform;
+
+        throw new InvalidOperationException(
+            $"Transform '{transformName}' is not present in the Gesture definition.");
     }
 
     // FNV-1a over UTF-16 code units: stable across processes and runtimes.
