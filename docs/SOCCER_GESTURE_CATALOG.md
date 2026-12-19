@@ -16,7 +16,7 @@ The initial catalog deliberately uses provider-friendly semantic transform names
 | soccer.shot | Larger backswing and stronger whole-body drive |
 | soccer.kung-fu-kick | High chambered martial-arts kick, guard, extension, counterbalance and retraction |
 | soccer.face-protection | Protective flinch: head ducks while both forearms rise toward the face |
-| soccer.hands-up-guard | Two-handed raised guard after a perceived close-range threat |
+| soccer.hands-up-guard | Two-handed raised guard after a perceived close-range threat |\n| soccer.throw-in | Two-handed overhead setup, release and follow-through |\n| soccer.recoil | Brief backward recoil and protective arm response |\n| soccer.stumble-recovery | Counter-swinging balance recovery and corrective step |
 
 The pass and kung-fu kick are intentionally very different: at the representative contact phase, the pass foot stays near ground level while the martial-arts kick extends high. A consumer can sample both and compare their individual point trajectories.
 
@@ -37,7 +37,7 @@ The match consumer owns player skill, perception, action selection, legal/illega
 
 ## Defensive response sequence
 
-The current face-protection and hands-up procedures provide the first visible response vocabulary. A complete match consumer can sequence them with further procedures such as duck/turn-away, recoil, stumble, balance recovery, and return-to-play. Gestures does not decide that a foul occurred; it supplies the body response after the consumer interprets the observation.
+The current face-protection, hands-up, recoil, and stumble-recovery procedures provide the first visible response vocabulary. The throw-in procedure supplies the player's overhead restart motion once the match consumer selects that restart. A complete match consumer can sequence them with further procedures such as duck/turn-away and return-to-play. Gestures does not decide that a foul occurred; it supplies the body response after the consumer interprets the observation.
 
 ## Inspection and visualization
 
@@ -50,7 +50,7 @@ Renderer/Visualize owns local-to-world composition after the provider mapping, s
 
 ## Verification
 
-SoccerGestureCatalogTests verifies catalog identities, the distinct grounded-pass versus high kung-fu-kick signature, the larger shot backswing, face-protection/guard response, grounded versus lofted ball intent, and independent per-point trace availability.
+SoccerGestureCatalogTests verifies catalog identities, the distinct grounded-pass versus high kung-fu-kick signature, the larger shot backswing, face-protection/guard response, overhead throw-in, recoil/recovery, grounded versus lofted ball intent, and independent per-point trace availability.
 
 Run from the repository root with the .NET 10 SDK:
 
