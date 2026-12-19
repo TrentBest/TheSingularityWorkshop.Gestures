@@ -35,7 +35,7 @@ The root offset is a presentation input, not a command to move the authoritative
 
 ## Per-track variation ranges
 
-`GestureTrackVariationProfile` maps provider-named transforms to immutable `GestureTrackVariationRange` values. Each range defines a bounded normalized progression offset and a bounded translation-amplitude multiplier. The CPU evaluator derives deterministic samples from the stable transform name and playback channel seed, applies the configured range, and reports each track's effective progression in `EvaluatedPose.TransformProgress`. Unconfigured tracks retain the global variation defaults. A wider progression range permits more individual phase divergence; a zero-width range keeps the track on the ideal global progression.
+`GestureTrackVariationProfile` maps provider-named transforms to immutable `GestureTrackVariationRange` values. Each range defines a bounded normalized progression offset, a positive tempo multiplier, and a bounded translation-amplitude multiplier. The CPU evaluator derives deterministic samples from the stable transform name and playback channel seed, applies the configured ranges, and reports each track's effective progression in `EvaluatedPose.TransformProgress`. Unconfigured tracks retain the global variation defaults. A wider progression range permits more individual phase divergence; a zero-width range keeps the track on the ideal global progression.
 
 ## Inspectable motion traces
 
