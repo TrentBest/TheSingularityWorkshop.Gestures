@@ -64,7 +64,9 @@ public static class GestureEvaluator
             var phaseUnit = ToUnitInterval(Mix(channel ^ 0xD1B54A32D192ED03UL));
 
             GestureTrackVariationRange? trackRange = null;
-            variation.TrackProfile?.TryGetRange(transformName, out trackRange!);
+            if (variation.TrackProfile is { } profile &&
+                profile.TryGetRange(transformName, out var configuredRange))
+                trackRange = configuredRange;
 
             var phaseOffset = trackRange is null
                 ? 0d
