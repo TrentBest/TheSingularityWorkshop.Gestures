@@ -191,7 +191,7 @@ public sealed class GestureMotionTraceSamplerTests
         {
             TrackProfile = new GestureTrackVariationProfile(
             [
-                new GestureTrackVariationRange("ankle", -0.1d, 0.1d, 0.8f, 1.2f)
+                new GestureTrackVariationRange("ankle", -0.1d, 0.1d, 0.8f, 1.2f, 0.8d, 1.2d)
             ])
         };
         var observedProgress = new HashSet<double>();
@@ -203,8 +203,8 @@ public sealed class GestureMotionTraceSamplerTests
             var x = pose.LocalTransforms["ankle"].Position.X;
             observedProgress.Add(progress);
 
-            Assert.InRange(progress, 0.4d, 0.6d);
-            Assert.InRange(x, 3.2f, 7.2f);
+            Assert.InRange(progress, 0.3d, 0.7d);
+            Assert.InRange(x, 2.4f, 8.4f);
         }
 
         Assert.True(observedProgress.Count > 1);
@@ -227,6 +227,18 @@ public sealed class GestureMotionTraceSamplerTests
             maximumProgressOffset,
             minimumTranslationAmplitude,
             maximumTranslationAmplitude));
+    }
+
+
+    [Theory]
+    [InlineData(0d, 1d)]
+    [InlineData(1.1d, 1d)]
+    public void RejectsInvalidPerTrackSpeedRanges(double minimumSpeedMultiplier, double maximumSpeedMultiplier)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new GestureTrackVariationRange(
+            "invalid-speed",
+            minimumSpeedMultiplier: minimumSpeedMultiplier,
+            maximumSpeedMultiplier: maximumSpeedMultiplier));
     }
 
     [Fact]
