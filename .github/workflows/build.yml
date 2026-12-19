@@ -48,19 +48,19 @@ jobs:
           # Match concrete package/engine/service identifiers, not ordinary prose.
           # Split tokens so this guard does not match its own vocabulary.
           patterns = (
-              r"(?i)\\b" + "th" + "ree" + r"\\.js\\b",
-              r"(?i)\\b" + "ba" + "bylon" + r"\\.js\\b",
-              r"(?i)\\bplaycanvas\\b",
-              r"(?i)\\bunity\\b",
-              r"(?i)\\bunreal\\b",
-              r"(?i)\\bgodot\\b",
-              r"(?i)\\bcodecov\\b",
-              r"(?i)cdnjs\\.cloudflare\\.com",
-              r"(?i)jsdelivr\\.net",
-              r"(?i)unpkg\\.com",
-              r"(?i)skypack\\.dev",
-              r"(?i)esm\\.sh",
-              r"(?i)(?:from|require)\\s*\\(?\\s*['\"]" + "th" + "ree" + r"['\"]",
+              r"(?i)\b" + "th" + "ree" + r"\.js\b",
+              r"(?i)\b" + "ba" + "bylon" + r"\.js\b",
+              r"(?i)\bplaycanvas\b",
+              r"(?i)\bunity\b",
+              r"(?i)\bunreal\b",
+              r"(?i)\bgodot\b",
+              r"(?i)\bcodecov\b",
+              r"(?i)cdnjs\.cloudflare\.com",
+              r"(?i)jsdelivr\.net",
+              r"(?i)unpkg\.com",
+              r"(?i)skypack\.dev",
+              r"(?i)esm\.sh",
+              r"(?i)(?:from|require)\s*\(?\s*['\"]" + "th" + "ree" + r"['\"]",
               r"(?i)@react-" + "th" + "ree",
           )
           suffixes = {".cs", ".csproj", ".props", ".targets", ".json", ".js", ".mjs", ".html", ".yml", ".yaml", ".sh", ".ps1"}
