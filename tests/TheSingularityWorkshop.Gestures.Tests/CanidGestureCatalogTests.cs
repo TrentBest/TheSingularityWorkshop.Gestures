@@ -52,6 +52,6 @@ public sealed class CanidGestureCatalogTests
 
         Assert.Equal(start.LocalTransforms, middle.LocalTransforms);
         Assert.Equal(start.LocalTransforms, end.LocalTransforms);
-        Assert.Equal(0d, start.RootOffset.Length());
+        Assert.Equal(0f, start.RootOffset.Length());
     }
 }
