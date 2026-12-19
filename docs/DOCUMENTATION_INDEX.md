@@ -1,0 +1,53 @@
+# Gestures documentation index
+
+This index follows the shared [FSM_COS Documentation Standard](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/development/DOCUMENTATION_STANDARD.md). Gestures owns its motion/procedure theory; the shared standard governs teaching, traceability, evidence, and document structure.
+
+## 01 — What: enter the domain
+
+- [README](../README.md) — orientation, current status, first proof, and next steps.
+- [Gestures Domain Map](GESTURES_DOMAIN_MAP.md) — domain responsibilities and evidence boundaries.
+- [Technology Sovereignty Policy](TECHNOLOGY_POLICY.md) — mandatory GitHub/OpenClaw-only external platform policy and Workshop-owned technology rule.
+- [Domain Completion Criteria](DOMAIN_COMPLETION_CRITERIA.md) — what it means to represent the full domain rather than a narrow demo.
+
+## 02 — Why: learn the theory
+
+- [General Theory of Procedural Gesture](GENERAL_THEORY_OF_PROCEDURAL_GESTURE.md) — central domain theory.
+- [Coordinated Individuality Theory](COORDINATED_INDIVIDUALITY_THEORY.md) — shared procedure with identity-preserving variation.
+- [Motion Domain and Divergent Rigs](MOTION_DOMAIN_AND_DIVERGENT_RIGS.md) — species and mechanism diversity without assuming one skeleton.
+- [Inverse Kinematics Theory](INVERSE_KINEMATICS_THEORY.md) — research model and solver boundaries.
+- [Stateful IK Theory](STATEFUL_IK_THEORY.md) — stateful joint/constraint research.
+- [Gesture Evaluation Lifecycle](GESTURE_EVALUATION_LIFECYCLE.md) — evaluation and playback lifecycle semantics.
+- [Learning Guide](LEARNING_GUIDE.md) — guided reader path and exercises.
+
+## 03 — How: architecture and contracts
+
+- [Architecture](ARCHITECTURE.md) — implementation structure and ownership boundaries.
+- [Data Model](DATA_MODEL.md) — procedure, keyframe, transform, and evaluated data.
+- [Gesture Playback Semantics](GESTURE_PLAYBACK_SEMANTICS.md) — lifecycle contract.
+- [Gesture MicroBundle Composition](GESTURE_MICROBUNDLE_COMPOSITION.md) — composition boundary.
+- [Requests and Integration](REQUESTS_AND_INTEGRATION.md) — consumer and neighboring-repository contracts.
+- [Physics Motion Handoff](PHYSICS_MOTION_HANDOFF.md) — intended motion versus achieved physical state.
+- [Renderer Pose Handoff Proposal](RENDERER_POSE_HANDOFF_PROPOSAL.md) — representation boundary proposal.
+- [Technology Policy](TECHNOLOGY_POLICY.md) — dependency and platform gate.
+
+## 04 — See it in a minute: examples and evidence
+
+- [Gallery](GALLERY.md) — curated visual evidence and reproduction links.
+- [Living Motion Documentation](LIVING_MOTION_DOCUMENTATION.md) — generated reference motion.
+- [Rabbit Articulated Gesture Fixture](RABBIT_ARTICULATED_GESTURE_FIXTURE.md) — evaluator fixture and its strict limits.
+- [Feline Articulated Gesture Fixture](FELINE_ARTICULATED_GESTURE_FIXTURE.md) — quadruped fixture.
+- [Gesture Golden Vectors](GESTURE_GOLDEN_VECTORS.md) — deterministic reference vectors.
+- [Pose Output Benchmarks](POSE_OUTPUT_BENCHMARKS.md) — measured representation comparisons.
+- [SVG Provenance Standard](SVG_PROVENANCE_STANDARD.md) — visual source and evidence rules.
+- [Implementation/Documentation Matrix](IMPLEMENTATION_DOCUMENTATION_MATRIX.md) — source-to-document-to-test traceability.
+
+## 05 — Choose your next step
+
+- For consumer integration, start with [Requests and Integration](REQUESTS_AND_INTEGRATION.md).
+- For articulated targets, read [Motion Domain and Divergent Rigs](MOTION_DOMAIN_AND_DIVERGENT_RIGS.md) before assuming a humanoid or fixed hierarchy.
+- For physical outcomes, read [Physics Motion Handoff](PHYSICS_MOTION_HANDOFF.md).
+- For the visitor experience, use the [Immersive Motion Studio contract](IMMERSIVE_MOTION_STUDIO.md) and the [StoryBuilder coordination issue](https://github.com/TrentBest/StoryBuilder/issues/21).
+
+## Coverage note
+
+This is a curated navigation index, not a claim that every source type already has a generated per-type UML page or that every planned runtime capability is implemented. The matrix records current coverage and gaps. Update both documents when the source surface or authoritative docs change.
