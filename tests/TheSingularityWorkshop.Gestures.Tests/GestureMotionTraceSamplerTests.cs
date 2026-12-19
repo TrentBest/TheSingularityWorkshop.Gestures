@@ -32,6 +32,46 @@ public sealed class GestureMotionTraceSamplerTests
         }
     }
 
+
+    [Fact]
+    public void PreservesMissingTransformIntervalsAsGapsInsteadOfInventingPositions()
+    {
+        var definition = new GestureDefinition("sparse-track.fixture",
+        [
+            new GestureKeyframe(0d, new Dictionary<string, PoseTransform>
+            {
+                ["root"] = PoseTransform.Identity,
+                ["tail"] = new PoseTransform(new Vector3(0f, 0f, -1f), Quaternion.Identity, Vector3.One)
+            }),
+            new GestureKeyframe(0.25d, new Dictionary<string, PoseTransform>
+            {
+                ["root"] = PoseTransform.Identity,
+                ["tail"] = new PoseTransform(new Vector3(0f, 0f, -0.5f), Quaternion.Identity, Vector3.One)
+            }),
+            new GestureKeyframe(0.5d, new Dictionary<string, PoseTransform>
+            {
+                ["root"] = PoseTransform.Identity
+            }),
+            new GestureKeyframe(0.75d, new Dictionary<string, PoseTransform>
+            {
+                ["root"] = PoseTransform.Identity
+            }),
+            new GestureKeyframe(1d, new Dictionary<string, PoseTransform>
+            {
+                ["root"] = PoseTransform.Identity,
+                ["tail"] = new PoseTransform(new Vector3(0f, 0f, 1f), Quaternion.Identity, Vector3.One)
+            })
+        ]);
+
+        var trace = GestureMotionTraceSampler.Sample(definition, 1d, 5);
+        var tail = trace.TracksByTransform["tail"];
+
+        Assert.Equal(3, tail.Points.Count);
+        Assert.Equal(new[] { 0d, 0.25d, 1d }, tail.Points.Select(point => point.ElapsedSeconds));
+        Assert.DoesNotContain("tail", trace.Poses[2].LocalTransforms.Keys);
+        Assert.DoesNotContain("tail", trace.Poses[3].LocalTransforms.Keys);
+    }
+
     [Fact]
     public void IncludesBothElapsedTimeEndpoints()
     {
