@@ -87,11 +87,13 @@ A feature is not complete merely because its type, roadmap entry, diagram, or ex
 ### 6. Crowd traversal and group behavior
 
 - [x] Experience-authored gates/routes, four initial traversal intents, tuning, and lifecycle vocabulary are defined in the crowd-flow contract branch.
-- [ ] Implement a deterministic fixed-step CPU reference stepper and explicit per-agent runtime state.
-- [ ] Implement route progression, obstacle/occupancy queries through host-supplied interfaces, yielding, local avoidance, joining/rejoining, and exit completion.
+- [x] Implement a deterministic fixed-step CPU reference stepper and explicit per-agent runtime state.
+- [x] Implement route progression over host-authored waypoints, host-supplied segment-clear queries, joining, yielding/rejoining, and exit completion.
+- [x] Apply bounded group-centering steering for stable host-supplied group IDs without synchronizing individual gait.
+- [ ] Add geometric local avoidance and obstacle detours; a rejected segment query currently yields rather than finding an alternate path.
 - [ ] Implement queues and bottleneck handling; specify deadlock detection/recovery and safe fallback behavior.
-- [ ] Implement group membership, shared intent/destination, loose cohesion, splitting/rejoining, and non-synchronized individual variation.
-- [ ] Test head-on traffic, narrow doors, cross-flow, blocked routes, groups meeting, sudden destination changes, and deterministic replay.
+- [ ] Implement group membership lifecycle, shared destination updates, splitting/rejoining, and seeded non-synchronized individual variation.
+- [ ] Test head-on traffic, narrow doors, cross-flow, groups meeting, sudden destination changes, and broader deterministic replay.
 - [ ] Benchmark representative populations and report quality/cost together; only then consider spatial indexing, packed storage, or GPU evaluation.
 
 **Exit evidence:** reproducible crowd scenarios with measured behavior, no hidden dependence on city-specific topology, and explicit world/physics authority boundaries.
@@ -145,7 +147,7 @@ GPU execution, massive-population scale, advanced biomechanics, and a complete p
 ## Recommended order
 
 1. Stabilize lifecycle/time semantics and golden evaluator tests.
-2. Complete the deterministic CPU crowd stepper; this converts the current crowd contract into behavior.
+2. Extend the deterministic CPU crowd stepper with local avoidance, queues, group lifecycle, and adversarial scenarios; then measure representative workloads.
 3. Build one provider-owned boarding/interaction procedure with anchors, capability variation, interruption, and failure.
 4. Add a minimal articulated/contact adapter and one testable IK/constraint path.
 5. Compose a small multi-role choreography and demonstrate it end-to-end.
