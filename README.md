@@ -42,6 +42,10 @@ A Gesture is more than a list of poses. It describes a physical procedure whose 
 
 Examples include a soldier entering a vehicle cockpit using anchors supplied by the vehicle, climbing through a hatch, operating a mechanism, or coordinated marching where individuals share an ideal procedure without moving as perfect copies. The [Speech Scene and Soldier Population plan](docs/SPEECH_SCENE_POPULATION.md) applies these principles to an advisor's salute and shoulder-guided balcony entrance, a city-wide crowd response, broadcast-screen echoes, and observer-relative event-horizon representations. Its animated [scene-population map](docs/assets/speech-scene-population.svg) remains conceptual. Separately, the [crowd-response schedule SVG](docs/assets/crowd-response-schedule.svg) is generated from actual `CrowdResponseScheduler` output; it demonstrates scheduled intent, not completed movement or acoustic arrival.
 
+## 🐇 Rabbit and soldier consumer proofs
+
+The [Rabbit and Soldier Consumer Vertical Slices](docs/RABBIT_AND_SOLDIER_CONSUMER_VERTICAL_SLICES.md) define two deliberately different consumers of the same engine-neutral procedure/evaluation foundation. The rabbit proof prioritizes species-correct gather/launch/flight/forepaw-first landing and independent ear response; the soldier proof grows the existing rig-independent tactical-advance fixture without moving tactical authority out of raWWar. These are implementation targets, not claims that a complete 3D rig runtime or either end-to-end consumer integration already exists. FSM_API owns Bunnies behavioral state, raWWar owns soldier intent/formation/consequences, Physics owns achieved physical outcomes, and StoryBuilder owns destination canon and authored visitor route.
+
 ## 🟣 02 Why
 
 ![](docs/assets/dividers/violet.svg)
