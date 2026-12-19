@@ -8,7 +8,7 @@ public static class GestureEvaluator
     /// <summary>Evaluates a Gesture at elapsed time using stable identity-derived variation.</summary>
     /// <remarks>
     /// Identity variation is constant for the playback. Global speed/root variation and
-    /// each named transform's phase/amplitude channels are derived from stable identity keys;
+    /// each named transform's tempo/phase/amplitude channels are derived from stable identity keys;
     /// they are never re-rolled per frame.
     /// </remarks>
     public static EvaluatedPose Evaluate(
@@ -29,7 +29,7 @@ public static class GestureEvaluator
     /// <remarks>
     /// Supply samples derived from stable keys such as entity identity, logical tick,
     /// and channel purpose. ChannelSeed remains stable for the playback so each named
-    /// transform receives a repeatable phase/amplitude fingerprint.
+    /// transform receives a repeatable tempo/phase/amplitude fingerprint.
     /// </remarks>
     public static EvaluatedPose EvaluateWithSample(
         GestureDefinition definition,
