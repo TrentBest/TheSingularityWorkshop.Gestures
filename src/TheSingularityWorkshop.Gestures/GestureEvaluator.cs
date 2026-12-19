@@ -5,10 +5,11 @@ namespace TheSingularityWorkshop.Gestures;
 /// <summary>Deterministic CPU reference evaluator for optimized and future GPU implementations to match.</summary>
 public static class GestureEvaluator
 {
-    /// <summary>Evaluates a Gesture at elapsed time using the legacy stable identity variation hash.</summary>
+    /// <summary>Evaluates a Gesture at elapsed time using stable identity-derived variation.</summary>
     /// <remarks>
-    /// This overload preserves the original deterministic reference vectors. Hosts
-    /// that need a shared keyed random source should use <see cref="EvaluateWithSample"/>.
+    /// Identity variation is constant for the playback: speed, root offset, and each
+    /// named transform's translation amplitude are derived from stable identity keys.
+    /// It must not be re-rolled per frame.
     /// </remarks>
     public static EvaluatedPose Evaluate(
         GestureDefinition definition,
@@ -19,15 +20,16 @@ public static class GestureEvaluator
     {
         var sample = new GestureVariationSample(
             ToUnitInterval(Mix(identitySeed)),
-            ToUnitInterval(Mix(identitySeed ^ 0x9E3779B97F4A7C15UL)));
+            ToUnitInterval(Mix(identitySeed ^ 0x9E3779B97F4A7C15UL)),
+            identitySeed);
         return EvaluateWithSample(definition, elapsedSeconds, durationSeconds, sample, variation);
     }
 
     /// <summary>Evaluates a Gesture using deterministic unit samples supplied by the caller.</summary>
     /// <remarks>
     /// Supply samples derived from stable keys such as entity identity, logical tick,
-    /// and channel purpose. This keeps random-number generation and scheduling policy
-    /// outside the Gestures domain while making evaluation reproducible.
+    /// and channel purpose. ChannelSeed should remain stable for the playback so each
+    /// named transform receives a repeatable amplitude fingerprint.
     /// </remarks>
     public static EvaluatedPose EvaluateWithSample(
         GestureDefinition definition,
@@ -56,8 +58,6 @@ public static class GestureEvaluator
         var segmentLength = right.Time - left.Time;
         var amount = segmentLength <= 0d ? 1f : (float)((progress - left.Time) / segmentLength);
 
-        // Build the union directly into the owned result map. Avoid a temporary
-        // HashSet and preserve the existing left-then-right transform semantics.
         var transforms = new Dictionary<string, PoseTransform>(
             left.LocalTransforms.Count,
             StringComparer.Ordinal);
@@ -79,8 +79,53 @@ public static class GestureEvaluator
                 PoseTransform.Interpolate(pair.Value, pair.Value, amount));
         }
 
+        if (variation.MaximumLocalTranslationAmplitudeDeviation > 0f)
+            ApplyTranslationAmplitudeVariation(definition, transforms, sample.ChannelSeed,
+                variation.MaximumLocalTranslationAmplitudeDeviation);
+
         var lateral = (float)((sample.LateralUnit * 2d - 1d) * variation.MaximumLateralOffset);
         return new EvaluatedPose(progress, progress >= 1d, transforms, new Vector3(lateral, 0f, 0f));
+    }
+
+    private static void ApplyTranslationAmplitudeVariation(
+        GestureDefinition definition,
+        Dictionary<string, PoseTransform> transforms,
+        ulong channelSeed,
+        float maximumDeviation)
+    {
+        foreach (var pair in transforms.ToArray())
+        {
+            PoseTransform? baseline = null;
+            foreach (var frame in definition.Keyframes)
+            {
+                if (!frame.LocalTransforms.TryGetValue(pair.Key, out var first))
+                    continue;
+                baseline = first;
+                break;
+            }
+
+            if (baseline is not { } origin)
+                continue;
+
+            var channel = Mix(channelSeed ^ StableHash(pair.Key));
+            var unit = ToUnitInterval(channel);
+            var amplitude = (float)(1d + ((unit * 2d - 1d) * maximumDeviation));
+            var pose = pair.Value;
+            var position = origin.Position + ((pose.Position - origin.Position) * amplitude);
+            transforms[pair.Key] = new PoseTransform(position, pose.Rotation, pose.Scale);
+        }
+    }
+
+    // FNV-1a over UTF-16 code units: stable across processes and runtimes.
+    private static ulong StableHash(string value)
+    {
+        var hash = 14695981039346656037UL;
+        foreach (var character in value)
+        {
+            hash ^= character;
+            hash *= 1099511628211UL;
+        }
+        return hash;
     }
 
     private static ulong Mix(ulong value)
