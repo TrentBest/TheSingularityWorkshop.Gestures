@@ -230,6 +230,14 @@ jobs:
           path: ./TestResults/coverage.cobertura.xml
           if-no-files-found: error
 
+      - name: Upload coverage to the owner's Codecov project
+        uses: codecov/codecov-action@v5
+        continue-on-error: true
+        with:
+          files: ./TestResults/coverage.cobertura.xml
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false
+
       - name: Pack
         run: dotnet pack src/TheSingularityWorkshop.Gestures/TheSingularityWorkshop.Gestures.csproj --configuration Release --no-build --output ./artifacts
 
