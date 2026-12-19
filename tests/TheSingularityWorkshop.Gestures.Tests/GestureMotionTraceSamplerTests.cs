@@ -63,13 +63,14 @@ public sealed class GestureMotionTraceSamplerTests
             })
         ]);
 
-        var trace = GestureMotionTraceSampler.Sample(definition, 1d, 5);
+        var trace = GestureMotionTraceSampler.Sample(definition, 1d, 9);
         var tail = trace.TracksByTransform["tail"];
 
-        Assert.Equal(3, tail.Points.Count);
-        Assert.Equal(new[] { 0d, 0.25d, 1d }, tail.Points.Select(point => point.ElapsedSeconds));
-        Assert.DoesNotContain("tail", trace.Poses[2].LocalTransforms.Keys);
-        Assert.DoesNotContain("tail", trace.Poses[3].LocalTransforms.Keys);
+        Assert.Equal(7, tail.Points.Count);
+        Assert.Equal(new[] { 0d, 0.125d, 0.25d, 0.375d, 0.5d, 0.875d, 1d },
+            tail.Points.Select(point => point.ElapsedSeconds));
+        Assert.DoesNotContain("tail", trace.Poses[5].LocalTransforms.Keys);
+        Assert.DoesNotContain("tail", trace.Poses[6].LocalTransforms.Keys);
     }
 
     [Fact]
