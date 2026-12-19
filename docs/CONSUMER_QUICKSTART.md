@@ -93,6 +93,28 @@ GestureTransformTrack leftFootPath = trace.TracksByTransform["left-foot"];
 
 The sampler includes both elapsed-time endpoints, bounds the trace to 4,096 samples, and preserves the exact local transform values from each pose. Track identity is the provider's transform name; Renderer/Visualize assigns colors and renders trails/ghosts. The trace remains local requested motion, not a composed world-space path or Physics-achieved state. See [Gesture Motion Traces](GESTURE_MOTION_TRACES.md).
 
+A target can also give each named point its own bounded phase and amplitude range:
+
+~~~csharp
+var trackProfile = new GestureTrackVariationProfile(
+[
+    new GestureTrackVariationRange(
+        "left-foot",
+        minimumProgressOffset: -0.025d,
+        maximumProgressOffset: 0.025d,
+        minimumTranslationAmplitude: 0.94f,
+        maximumTranslationAmplitude: 1.06f)
+]);
+
+var individualVariation = new GestureVariation
+{
+    MaximumSpeedDeviation = 0.04d,
+    TrackProfile = trackProfile
+};
+~~~
+
+The wider the phase interval, the more that point may lead or lag the ideal progression; the amplitude interval independently bounds its translation excursion. These samples are stable for the same transform identity and channel seed, not random per frame. `EvaluatedPose.TransformProgress` and `GestureTracePoint.TrackProgress` expose the actual progression used for each point.
+
 For stateless sampling, use `GestureEvaluator.Evaluate(definition, elapsedSeconds, durationSeconds, variation, identitySeed)`. Use `EvaluateWithSample` when the host already owns stable unit samples.
 
 ## 2. Discover provider offers and filter actor eligibility
