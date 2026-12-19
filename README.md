@@ -35,7 +35,7 @@ TheSingularityWorkshop.Gestures is the reusable model and CPU reference evaluato
 
 ![](docs/assets/dividers/blue.svg)
 
-A Gesture is more than a list of poses. It describes a physical procedure whose progress can be evaluated at a given time, with optional deterministic variation bounded around ideal motion.
+A Gesture is more than a list of poses. It describes a physical procedure whose progress can be evaluated at a given time, with optional deterministic variation bounded around ideal motion. The new `GestureMotionTraceSampler` turns those evaluations into inspectable solid pose snapshots plus one ordered local-space trajectory for every named transform. This is trace data for Renderer/Visualize—not a world-space path, rig solver, or Physics result. See [Gesture Motion Traces](docs/GESTURE_MOTION_TRACES.md).
 
 **External consumer entry point:** [Consumer Quickstart](docs/CONSUMER_QUICKSTART.md) documents the implemented .NET 10 API with compiling-style examples for definitions, deterministic playback, provider discovery/eligibility, and multi-effector action contracts. It also states the current limits and ownership boundaries.
 
