@@ -141,6 +141,7 @@ public static class CrowdTraversalStepper
         {
             var agent = ordered[index];
             next[index] = Advance(
+                scenario,
                 agent,
                 routes[agent.Id],
                 fixedDeltaSeconds,
@@ -172,6 +173,7 @@ public static class CrowdTraversalStepper
     }
 
     private static CrowdTraversalAgent Advance(
+        CrowdFlowScenario scenario,
         CrowdTraversalAgent agent,
         CrowdFlowRoute route,
         double deltaSeconds,
@@ -189,7 +191,7 @@ public static class CrowdTraversalStepper
 
         if (agent.State == CrowdTraversalState.Yielding)
         {
-            var resumeTarget = GetRouteTarget(route, agent.NextWaypointIndex);
+            var resumeTarget = GetRouteTarget(scenario, route, agent.NextWaypointIndex);
             return IsClear(environment, agent, agent.Position, resumeTarget)
                 ? Copy(agent, state: CrowdTraversalState.RejoiningFlow)
                 : agent;
@@ -197,14 +199,25 @@ public static class CrowdTraversalStepper
 
         if (agent.State == CrowdTraversalState.WaitingForEntry)
         {
-            var entrance = route.EntranceGateId;
-            // The scenario validates route gate references; the route's entrance position is
-            // resolved by the caller-facing scenario through the gate map below.
-            _ = entrance;
-            return agent;
+            var entrance = scenario.Gates[route.EntranceGateId].Position;
+            var distanceToEntrance = Vector2.Distance(agent.Position, entrance);
+            if (distanceToEntrance <= ArrivalTolerance)
+                return Copy(agent, position: entrance, state: CrowdTraversalState.JoiningFlow);
+
+            var entryDistance = agent.BaselineSpeed * agent.Profile.SpeedMultiplier * (float)deltaSeconds;
+            if (!float.IsFinite(entryDistance) || entryDistance <= 0f)
+                throw new ArgumentOutOfRangeException(nameof(deltaSeconds), "Step distance must remain finite and positive.");
+            var entryCandidate = entryDistance >= distanceToEntrance
+                ? entrance
+                : agent.Position + (Vector2.Normalize(entrance - agent.Position) * entryDistance);
+            if (!IsClear(environment, agent, agent.Position, entryCandidate))
+                return agent;
+            return entryDistance >= distanceToEntrance
+                ? Copy(agent, position: entrance, state: CrowdTraversalState.JoiningFlow)
+                : Copy(agent, position: entryCandidate);
         }
 
-        var target = GetRouteTarget(route, agent.NextWaypointIndex);
+        var target = GetRouteTarget(scenario, route, agent.NextWaypointIndex);
         var isExit = agent.NextWaypointIndex == route.Waypoints.Count;
         var currentState = isExit ? CrowdTraversalState.ApproachingExit : CrowdTraversalState.Traversing;
         var distance = Vector2.Distance(agent.Position, target);
@@ -240,14 +253,13 @@ public static class CrowdTraversalStepper
         return Copy(agent, position: candidate, state: currentState);
     }
 
-    private static Vector2 GetRouteTarget(CrowdFlowRoute route, int waypointIndex)
-    {
-        // Route endpoint positions are supplied by the scenario gate map in Step.
-        // This overload is replaced by the scenario-aware resolver below.
-        return waypointIndex < route.Waypoints.Count
+    private static Vector2 GetRouteTarget(
+        CrowdFlowScenario scenario,
+        CrowdFlowRoute route,
+        int waypointIndex) =>
+        waypointIndex < route.Waypoints.Count
             ? route.Waypoints[waypointIndex]
-            : Vector2.Zero;
-    }
+            : scenario.Gates[route.ExitGateId].Position;
 
     private static Vector2 GetSteeringDirection(
         CrowdTraversalAgent agent,
