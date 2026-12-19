@@ -103,7 +103,9 @@ var trackProfile = new GestureTrackVariationProfile(
         minimumProgressOffset: -0.025d,
         maximumProgressOffset: 0.025d,
         minimumTranslationAmplitude: 0.94f,
-        maximumTranslationAmplitude: 1.06f)
+        maximumTranslationAmplitude: 1.06f,
+        minimumSpeedMultiplier: 0.97d,
+        maximumSpeedMultiplier: 1.03d)
 ]);
 
 var individualVariation = new GestureVariation
@@ -113,7 +115,7 @@ var individualVariation = new GestureVariation
 };
 ~~~
 
-The wider the phase interval, the more that point may lead or lag the ideal progression; the amplitude interval independently bounds its translation excursion. These samples are stable for the same transform identity and channel seed, not random per frame. `EvaluatedPose.TransformProgress` and `GestureTracePoint.TrackProgress` expose the actual progression used for each point.
+The phase interval controls how far that point may lead or lag the ideal progression; the speed interval controls how quickly it traverses the procedure; the amplitude interval independently bounds its translation excursion. These samples are stable for the same transform identity and channel seed, not random per frame. `EvaluatedPose.TransformProgress` and `GestureTracePoint.TrackProgress` expose the actual progression used for each point.
 
 For stateless sampling, use `GestureEvaluator.Evaluate(definition, elapsedSeconds, durationSeconds, variation, identitySeed)`. Use `EvaluateWithSample` when the host already owns stable unit samples.
 
