@@ -112,7 +112,7 @@ public static class GestureMotionTraceSampler
         var tracks = new List<GestureTransformTrack>(transformNames.Count);
         foreach (var transformName in transformNames)
         {
-            var points = new GestureTracePoint[sampleCount];
+            var points = new List<GestureTracePoint>(sampleCount);
             for (var index = 0; index < sampleCount; index++)
             {
                 var fraction = (double)index / (sampleCount - 1);
@@ -121,8 +121,8 @@ public static class GestureMotionTraceSampler
                 if (!pose.LocalTransforms.TryGetValue(transformName, out var localTransform))
                     continue;
 
-                points[index] = new GestureTracePoint(
-                    elapsedSeconds, pose.NormalizedProgress, localTransform);
+                points.Add(new GestureTracePoint(
+                    elapsedSeconds, pose.NormalizedProgress, localTransform));
             }
 
             tracks.Add(new GestureTransformTrack(transformName, points));
