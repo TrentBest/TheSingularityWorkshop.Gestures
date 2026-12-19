@@ -1,3 +1,4 @@
+using System.Numerics;
 using TheSingularityWorkshop.Gestures;
 using Xunit;
 
@@ -26,7 +27,16 @@ public sealed class CanidGestureCatalogTests
         var end = GestureEvaluator.Evaluate(gesture, 1d, 1d);
         Assert.Equal(start.LocalTransforms.Keys.Order(), end.LocalTransforms.Keys.Order());
         foreach (var channel in start.LocalTransforms.Keys)
-            Assert.Equal(start.LocalTransforms[channel], end.LocalTransforms[channel]);
+        {
+            var startPose = start.LocalTransforms[channel];
+            var endPose = end.LocalTransforms[channel];
+            Assert.InRange(Vector3.Distance(startPose.Position, endPose.Position), 0f, 1e-6f);
+            Assert.InRange(Vector3.Distance(startPose.Scale, endPose.Scale), 0f, 1e-6f);
+            // Quaternion interpolation/normalization can differ by a few float ULPs
+            // at the closed endpoints even when the represented orientation is equal.
+            var orientationAgreement = MathF.Abs(Quaternion.Dot(startPose.Rotation, endPose.Rotation));
+            Assert.InRange(1f - orientationAgreement, 0f, 1e-6f);
+        }
     }
 
     [Fact]
