@@ -51,7 +51,31 @@ This route and its station names are a technical proposal, not canonical StoryBu
 | **Ontology** | Entity-specific semantic discovery of articulated profiles, Gesture catalogs, and capability vocabulary | Use canonical ontology contracts; do not invent layer names or integer coordinates |
 | **FSM_COS / MicroBundles** | Compose the studio experience and domain-specific Gesture providers as capabilities | Keep composition above the individual domain libraries |
 
-### The critical distinction: three different pictures
+### Manifest-loaded Workshop host convergence
+
+The Motion Studio is one host-independent Workshop Experience, not five host-specific forks. Its canonical identity, immutable artifact roots, and semantic capability requirements belong to **Experiences** under the published `experience-manifest.schema.json` v1 contract. The candidate is tracked in [Experiences #85](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/issues/85); `gestures.motion-studio` is only a proposed key until Experiences assigns the canonical identity/version.
+
+The same canonical Experience and artifact closure should be consumable through:
+- **AnyApp** — native discovery, trust/evidence, selection, and launch;
+- **WebApp** — browser execution/presentation;
+- **MyVR** — XR device/session integration;
+- **ServerApp** — service and desktop computation/offload;
+- **ConsoleApp** — headless/bootstrap and diagnostic execution.
+
+These are host adapters over one canonical Experience, not separate motion-domain implementations or competing manifest/composition engines. Keep the ownership chain intact:
+
+- **Experiences** owns the portable Experience identity and host-independent manifest.
+- **Repository** owns immutable artifact storage, retrieval, and exact digest verification.
+- **FSM_COS** owns portable dependency-closure resolution/materialization and composition.
+- **FSM_Execution** owns the shared execution lifecycle.
+- **Each host** owns its platform/session, locally available capabilities, input/output, permissions, and presentation lifecycle.
+- **Gestures** supplies its domain MicroBundle capability and deterministic evidence; it does not own host startup or portable publication identity.
+
+The local `docs/experience-manifest.json` is only Gestures' **Pages delivery/readiness record**. It is not the canonical Experiences manifest and must not become a parallel runtime manifest. The canonical artifact root must use the portable ontology + exact version + SHA-256 identity; never substitute a numeric runtime ID, Repository blob index, or host-local slot. Gestures' exact artifact identity remains unset until the actual immutable artifact and closure are built and verified.
+
+The Pages preview and native/device execution are distinct evidence paths. A deployed browser experience can prove browser presentation; it does not by itself prove AnyApp native launch, MyVR device integration, ServerApp offload, or ConsoleApp execution. Each host needs its own exact-identity activation/lifecycle proof while consuming the same canonical Experience.
+
+## The critical distinction: three different pictures
 
 - **Gesture picture:** what the procedure evaluator returned at a logical time.
 - **Physical picture:** what Physics says the entity actually achieved after constraints, contact, and environment.
