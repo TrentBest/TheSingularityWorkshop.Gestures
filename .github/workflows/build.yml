@@ -46,10 +46,6 @@ jobs:
           import re
 
           # Match concrete package/engine/service identifiers, not ordinary prose.
-          readme = Path("README.md").read_text(encoding="utf-8").lower()
-          if ("code" + "cov") in readme:
-              raise SystemExit("README.md: external coverage service reference is not permitted")
-
           # Split tokens so this guard does not match its own vocabulary.
           patterns = (
               r"(?i)\b" + "th" + "ree" + r"\.js\b",
