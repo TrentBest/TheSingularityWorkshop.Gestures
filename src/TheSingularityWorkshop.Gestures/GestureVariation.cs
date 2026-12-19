@@ -14,6 +14,12 @@ public sealed record GestureVariation
     /// </summary>
     public float MaximumLocalTranslationAmplitudeDeviation { get; init; }
 
+    /// <summary>
+    /// Optional per-transform phase and translation-amplitude ranges. A configured track
+    /// overrides the global translation-amplitude deviation for that transform.
+    /// </summary>
+    public GestureTrackVariationProfile? TrackProfile { get; init; }
+
     /// <summary>Validates bounds before evaluation.</summary>
     public void Validate()
     {
