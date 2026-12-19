@@ -72,7 +72,7 @@ Vector3 presentationOffset = nextPose.RootOffset;
 bool complete = nextPose.IsComplete;
 ```
 
-The evaluator linearly interpolates translation and scale and uses quaternion spherical interpolation for rotation. Variation is deterministic for the supplied identity seed and bounded by the declared profile. Per-point phase and amplitude ranges can be supplied through GestureTrackVariationProfile; each evaluated pose reports its effective progression in TransformProgress. `EvaluatedPose` contains local transform output, normalized progress, completion status, and a separate root/presentation offset.
+The evaluator linearly interpolates translation and scale and uses quaternion spherical interpolation for rotation. Variation is deterministic for the supplied identity seed and bounded by the declared profile. Per-point phase, tempo, and amplitude ranges can be supplied through GestureTrackVariationProfile; each evaluated pose reports its effective progression in TransformProgress. `EvaluatedPose` contains local transform output, global normalized progress, per-transform progression, completion status, and a separate root/presentation offset.
 
 The host supplies time. `GesturePlayback` is a single-use caller-driven coordinator with `Ready`, `Playing`, `Paused`, `Completed`, and `Cancelled` states. It does not run a clock, resolve anchors, blend competing procedures, or decide whether a physical action succeeded.
 
