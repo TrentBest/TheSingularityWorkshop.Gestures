@@ -27,7 +27,7 @@ The pass and kung-fu kick are intentionally very different: at the representativ
 | soccer.ball-ground-pass-intent | Low, grounded forward path |
 | soccer.ball-lofted-shot-intent | Lofted path with a high apex and descent |
 
-These are desired ball-path envelopes, not physical ball simulation. Physics remains authoritative for contact geometry, effective mass/inertia, impulse, gravity, drag, friction, bounce, collision, and achieved ball position/velocity. The player kick procedure expresses intended articulation and timing; Physics calculates the actual force/impulse and result. A requested ball path is a target for evaluation, not proof that the kick achieved it.
+Pass, shot, and kung-fu procedures also expose semantic foot contact anchors and ordered action phases with explicit normalized contact windows. Throw-in exposes left/right release anchors and a synchronization group so the host can compare two-hand release timestamps within a declared tolerance. These are desired effector windows and evidence keys; the host supplies observations and Physics supplies physical outcomes.\n\nThese are desired ball-path envelopes, not physical ball simulation. Physics remains authoritative for contact geometry, effective mass/inertia, impulse, gravity, drag, friction, bounce, collision, and achieved ball position/velocity. The player kick procedure expresses intended articulation and timing; Physics calculates the actual force/impulse and result. A requested ball path is a target for evaluation, not proof that the kick achieved it.
 
 ## Individual motion ranges
 
@@ -50,7 +50,7 @@ Renderer/Visualize owns local-to-world composition after the provider mapping, s
 
 ## Verification
 
-SoccerGestureCatalogTests verifies catalog identities, the distinct grounded-pass versus high kung-fu-kick signature, the larger shot backswing, face-protection/guard response, overhead throw-in, recoil/recovery, grounded versus lofted ball intent, and independent per-point trace availability.
+SoccerGestureCatalogTests verifies catalog identities, the distinct grounded-pass versus high kung-fu-kick signature, the larger shot backswing, face-protection/guard response, overhead throw-in, recoil/recovery, contact anchors/windows, synchronized two-hand release, grounded versus lofted ball intent, and independent per-point trace availability.
 
 Run from the repository root with the .NET 10 SDK:
 
