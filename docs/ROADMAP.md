@@ -137,6 +137,20 @@ Before publishing: CI build, tests, and package artifact must pass; public API a
 A green build alone does not mean the Gesture schema is frozen or that GPU parity has been demonstrated.
 
 
+## General motion domain and divergent rigs
+
+Gestures is the reusable domain of motion: anything that moves. The architecture must accommodate segmented/continuous articulation (including the earlier snake-rig proof), quadrupeds, winged creatures, humanoids, mechanisms, vehicles and coordinated populations without requiring one skeleton schema or one solver. The new [Motion Domain and Divergent Rigs](MOTION_DOMAIN_AND_DIVERGENT_RIGS.md) document distinguishes reusable motion description/evaluation/response from consumer-owned intent and Physics-owned physical consequences.
+
+- [ ] Inventory existing snake, cat/quadruped, humanoid, articulated-mechanism, planar-armature, motion-response and population fixtures; record exact source/test evidence and capability gaps.
+- [ ] Preserve the simple snake rig as a segmented-articulation reference; document its actual transform topology, travelling-wave/segment behavior, limits and tests before extending it.
+- [ ] Define a narrow target-topology/registration/mapping contract from actual divergent fixtures; keep registration pose separate from action procedures and do not introduce a universal humanoid rig.
+- [ ] Validate trajectory and phase evaluation for segmented, limb-based and mechanical targets against deterministic scalar references.
+- [ ] Validate response models and optional articulation/constraint layers independently; do not present scalar spring-damper or planar prototypes as general coupled physics/3D IK.
+- [ ] Establish cross-domain evidence: requested motion, mapped target output, host/Physics observations and Renderer presentation remain separately inspectable.
+- [ ] Coordinate a Motion Observatory/Foundry Pages destination with StoryBuilder, showing snake wave, rabbit bound, soldier procedure, mechanism articulation and population coordination from evidence-backed exhibits.
+
+Rabbit and soldier remain important consumer vertical slices, not the definition or boundary of the Gestures domain. See [Rabbit and Soldier Consumer Vertical Slices](RABBIT_AND_SOLDIER_CONSUMER_VERTICAL_SLICES.md).
+
 ## Rabbit and soldier consumer vertical slices
 
 - [ ] Validate a consumer-owned rabbit transform mapping against the actual SingularityBunnies model; report missing/ambiguous roles rather than silently retargeting.
