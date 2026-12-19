@@ -36,7 +36,7 @@ This index follows the shared [FSM_COS Documentation Standard](https://github.co
 
 - [Legacy Evidence Page](index.html) — current HTML/2D evidence surface, explicitly not the final immersive destination.
 - [Living Motion Documentation](LIVING_MOTION_DOCUMENTATION.md) — generated reference motion.
-- [Rabbit Articulated Gesture Fixture](RABBIT_ARTICULATED_GESTURE_FIXTURE.md) — evaluator fixture and its strict limits.
+- [Rabbit Articulated Gesture Catalog](RABBIT_ARTICULATED_GESTURE_FIXTURE.md) — reusable listen, hop, and dig procedures; stable identity variation; and strict integration/physics limits.
 - [Feline Articulated Gesture Fixture](FELINE_ARTICULATED_GESTURE_FIXTURE.md) — quadruped fixture.
 - [Gesture Golden Vectors](GESTURE_GOLDEN_VECTORS.md) — deterministic reference vectors.
 - [Pose Output Benchmarks](POSE_OUTPUT_BENCHMARKS.md) — measured representation comparisons.
