@@ -117,6 +117,9 @@ jobs:
       - name: Generate spatial affordance trace from the deterministic CPU evaluator
         run: dotnet run --project tools/spatial-affordance-demo/spatial-affordance-demo.csproj --configuration Release -- --output docs/assets/spatial-affordance-trace.json
 
+      - name: Export source-backed soccer pose snapshots and per-point motion tracks
+        run: dotnet run --project tools/motion-trace-exporter/motion-trace-exporter.csproj --configuration Release --no-build -- --output docs/assets/gesture-motion-trace.json --source-revision "${{ github.sha }}"
+
       - name: Validate documentation SVG XML and visible provenance
         shell: python {0}
         run: |
@@ -160,6 +163,7 @@ jobs:
             docs/assets/provider-actor-choice.svg
             docs/assets/provider-actor-choice.json
             docs/assets/spatial-affordance-trace.json
+            docs/assets/gesture-motion-trace.json
 
       - name: Require crowd-response SVG snapshot parity
         shell: bash
