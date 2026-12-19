@@ -48,6 +48,10 @@ The next domain increment is to expand the current piecewise-keyframe motion law
 
 The current evaluator remains piecewise linear for translation/scale and uses quaternion spherical interpolation for rotation. Hermite/spline, periodic, spring-response, and constrained function families require their own explicit contracts and deterministic golden vectors before being called implemented.
 
+## Source-backed JSON fixture
+
+The .NET 10 tool at `tools/motion-trace-exporter` samples the real CPU evaluator and exports `docs/assets/gesture-motion-trace.json` with the exact source revision, provider-local coordinate semantics, pose snapshots, per-point tracks, and semantic anchors. CI generates and uploads this artifact for the Pages/Visualize consumer path; it is not manually redrawn or reimplemented in browser code. The Pages preview gate also requires the entrypoint to reference this generated fixture before it can deploy.
+
 ## Renderer / Visualize handoff
 
 Gestures supplies:
