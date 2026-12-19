@@ -23,7 +23,8 @@ public sealed class GestureMotionTraceSamplerTests
             {
                 var point = track.Points[sampleIndex];
                 Assert.Equal(expectedElapsed, point.ElapsedSeconds, 12);
-                Assert.Equal(trace.Poses[sampleIndex].NormalizedProgress, point.NormalizedProgress, 12);
+                Assert.Equal(trace.Poses[sampleIndex].NormalizedProgress, point.GestureProgress, 12);
+                Assert.Equal(trace.Poses[sampleIndex].TransformProgress[track.TransformName], point.TrackProgress, 12);
                 Assert.Equal(
                     trace.Poses[sampleIndex].LocalTransforms[track.TransformName],
                     point.LocalTransform);
@@ -61,6 +62,8 @@ public sealed class GestureMotionTraceSamplerTests
         for (var index = 0; index < first.Poses.Count; index++)
         {
             Assert.Equal(first.Poses[index].NormalizedProgress, second.Poses[index].NormalizedProgress);
+            Assert.Equal(first.Poses[index].TransformProgress.OrderBy(pair => pair.Key),
+                second.Poses[index].TransformProgress.OrderBy(pair => pair.Key));
             Assert.Equal(first.Poses[index].RootOffset, second.Poses[index].RootOffset);
             Assert.Equal(first.Poses[index].LocalTransforms.OrderBy(pair => pair.Key),
                 second.Poses[index].LocalTransforms.OrderBy(pair => pair.Key));
@@ -99,6 +102,84 @@ public sealed class GestureMotionTraceSamplerTests
     {
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             GestureMotionTraceSampler.Sample(CreateGesture(), durationSeconds, 2));
+    }
+
+
+    [Fact]
+    public void PerTrackPhaseAndAmplitudeRangesProduceIndependentMathematicalMotion()
+    {
+        var definition = new GestureDefinition("track-ranges.fixture",
+        [
+            new GestureKeyframe(0d, new Dictionary<string, PoseTransform>
+            {
+                ["root"] = PoseTransform.Identity,
+                ["striking-foot"] = PoseTransform.Identity
+            }),
+            new GestureKeyframe(1d, new Dictionary<string, PoseTransform>
+            {
+                ["root"] = new PoseTransform(new Vector3(10f, 0f, 0f), Quaternion.Identity, Vector3.One),
+                ["striking-foot"] = new PoseTransform(new Vector3(10f, 0f, 0f), Quaternion.Identity, Vector3.One)
+            })
+        ]);
+        var variation = new GestureVariation
+        {
+            TrackProfile = new GestureTrackVariationProfile(
+            [
+                new GestureTrackVariationRange(
+                    "striking-foot",
+                    minimumProgressOffset: 0.2d,
+                    maximumProgressOffset: 0.2d,
+                    minimumTranslationAmplitude: 0.5f,
+                    maximumTranslationAmplitude: 0.5f)
+            ])
+        };
+
+        var pose = GestureEvaluator.Evaluate(definition, 0.5d, 1d, variation, identitySeed: 123UL);
+
+        Assert.Equal(0.5d, pose.NormalizedProgress, 6);
+        Assert.Equal(0.5d, pose.TransformProgress["root"], 6);
+        Assert.Equal(0.7d, pose.TransformProgress["striking-foot"], 6);
+        Assert.Equal(5f, pose.LocalTransforms["root"].Position.X, 5);
+        Assert.Equal(3.5f, pose.LocalTransforms["striking-foot"].Position.X, 5);
+    }
+
+    [Fact]
+    public void PerTrackPhaseRangesVaryDeterministicallyWithinDeclaredBounds()
+    {
+        var definition = new GestureDefinition("track-phase.fixture",
+        [
+            new GestureKeyframe(0d, new Dictionary<string, PoseTransform>
+            {
+                ["left-foot"] = PoseTransform.Identity
+            }),
+            new GestureKeyframe(1d, new Dictionary<string, PoseTransform>
+            {
+                ["left-foot"] = new PoseTransform(new Vector3(1f, 0f, 0f), Quaternion.Identity, Vector3.One)
+            })
+        ]);
+        var variation = new GestureVariation
+        {
+            TrackProfile = new GestureTrackVariationProfile(
+            [
+                new GestureTrackVariationRange("left-foot", -0.08d, 0.08d)
+            ])
+        };
+
+        var first = GestureEvaluator.Evaluate(definition, 0.5d, 1d, variation, 17UL);
+        var repeated = GestureEvaluator.Evaluate(definition, 0.5d, 1d, variation, 17UL);
+
+        Assert.Equal(first.TransformProgress["left-foot"], repeated.TransformProgress["left-foot"]);
+        Assert.InRange(first.TransformProgress["left-foot"], 0.42d, 0.58d);
+    }
+
+    [Fact]
+    public void RejectsDuplicatePerTrackVariationRanges()
+    {
+        Assert.Throws<ArgumentException>(() => new GestureTrackVariationProfile(
+        [
+            new GestureTrackVariationRange("left-foot"),
+            new GestureTrackVariationRange("left-foot")
+        ]));
     }
 
     private static GestureDefinition CreateGesture()
