@@ -172,6 +172,63 @@ public sealed class GestureMotionTraceSamplerTests
         Assert.InRange(first.TransformProgress["left-foot"], 0.42d, 0.58d);
     }
 
+
+    [Fact]
+    public void PerTrackPhaseAndAmplitudeStayInsideTheirDeclaredRangesAcrossIdentities()
+    {
+        var definition = new GestureDefinition("track-range-bounds.fixture",
+        [
+            new GestureKeyframe(0d, new Dictionary<string, PoseTransform>
+            {
+                ["ankle"] = PoseTransform.Identity
+            }),
+            new GestureKeyframe(1d, new Dictionary<string, PoseTransform>
+            {
+                ["ankle"] = new PoseTransform(new Vector3(10f, 0f, 0f), Quaternion.Identity, Vector3.One)
+            })
+        ]);
+        var variation = new GestureVariation
+        {
+            TrackProfile = new GestureTrackVariationProfile(
+            [
+                new GestureTrackVariationRange("ankle", -0.1d, 0.1d, 0.8f, 1.2f)
+            ])
+        };
+        var observedProgress = new HashSet<double>();
+
+        for (ulong seed = 0; seed < 256; seed++)
+        {
+            var pose = GestureEvaluator.Evaluate(definition, 0.5d, 1d, variation, seed);
+            var progress = pose.TransformProgress["ankle"];
+            var x = pose.LocalTransforms["ankle"].Position.X;
+            observedProgress.Add(progress);
+
+            Assert.InRange(progress, 0.4d, 0.6d);
+            Assert.InRange(x, 3.2f, 7.2f);
+        }
+
+        Assert.True(observedProgress.Count > 1);
+    }
+
+    [Theory]
+    [InlineData(-1.1d, 0d, 1f, 1f)]
+    [InlineData(0.2d, 0.1d, 1f, 1f)]
+    [InlineData(0d, 0d, -0.1f, 1f)]
+    [InlineData(0d, 0d, 1.1f, 1f)]
+    public void RejectsInvalidPerTrackVariationRanges(
+        double minimumProgressOffset,
+        double maximumProgressOffset,
+        float minimumTranslationAmplitude,
+        float maximumTranslationAmplitude)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new GestureTrackVariationRange(
+            "invalid-track",
+            minimumProgressOffset,
+            maximumProgressOffset,
+            minimumTranslationAmplitude,
+            maximumTranslationAmplitude));
+    }
+
     [Fact]
     public void RejectsDuplicatePerTrackVariationRanges()
     {
