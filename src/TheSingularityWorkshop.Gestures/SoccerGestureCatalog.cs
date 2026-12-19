@@ -138,6 +138,75 @@ public static class SoccerGestureCatalog
                 ("left_hand", At(-.42f, 1.92f, .16f)), ("right_hand", At(.42f, 1.92f, .16f)))
         ]);
 
+    /// <summary>Player throw-in setup, overhead release, and follow-through; Physics resolves the ball.</summary>
+    public static GestureDefinition ThrowIn { get; } = new(
+        "soccer.throw-in",
+        [
+            Frame(0d,
+                ("root", At(0, 0, 0)), ("pelvis", At(0, .94f, 0)), ("torso", At(0, 1.42f, -.08f, .10f)),
+                ("head", At(0, 1.86f, -.04f)), ("left_hand", At(-.30f, 1.92f, -.22f)),
+                ("right_hand", At(.30f, 1.92f, -.22f))),
+            Frame(.35d,
+                ("root", At(0, 0, -.02f)), ("pelvis", At(0, .96f, -.04f)), ("torso", At(0, 1.48f, -.24f, .20f)),
+                ("head", At(0, 1.92f, -.18f)), ("left_hand", At(-.24f, 2.12f, -.36f)),
+                ("right_hand", At(.24f, 2.12f, -.36f))),
+            Frame(.65d,
+                ("root", At(0, 0, .12f)), ("pelvis", At(0, .96f, .12f)), ("torso", At(0, 1.50f, .42f, -.22f)),
+                ("head", At(0, 1.92f, .46f)), ("left_hand", At(-.22f, 2.02f, .86f)),
+                ("right_hand", At(.22f, 2.02f, .86f))),
+            Frame(1d,
+                ("root", At(0, 0, .18f)), ("pelvis", At(0, .94f, .18f)), ("torso", At(0, 1.42f, .28f)),
+                ("head", At(0, 1.86f, .30f)), ("left_hand", At(-.34f, 1.62f, .72f)),
+                ("right_hand", At(.34f, 1.62f, .72f)))
+        ]);
+
+    /// <summary>Brief backward recoil and protective arm response to an unexpected contact.</summary>
+    public static GestureDefinition Recoil { get; } = new(
+        "soccer.recoil",
+        [
+            Frame(0d,
+                ("root", At(0, 0, 0)), ("torso", At(0, 1.42f, 0)), ("head", At(0, 1.86f, .02f)),
+                ("left_hand", At(-.48f, 1.20f, .12f)), ("right_hand", At(.48f, 1.20f, .12f))),
+            Frame(.35d,
+                ("root", At(0, 0, -.18f)), ("torso", At(0, 1.42f, -.28f, .18f)),
+                ("head", At(0, 1.84f, -.34f, .24f)), ("left_hand", At(-.38f, 1.72f, -.16f)),
+                ("right_hand", At(.38f, 1.72f, -.16f))),
+            Frame(.7d,
+                ("root", At(0, 0, -.24f)), ("torso", At(0, 1.40f, -.34f, .12f)),
+                ("head", At(0, 1.82f, -.38f, .18f)), ("left_hand", At(-.52f, 1.58f, -.20f)),
+                ("right_hand", At(.52f, 1.58f, -.20f))),
+            Frame(1d,
+                ("root", At(0, 0, -.08f)), ("torso", At(0, 1.42f, -.08f)),
+                ("head", At(0, 1.86f, 0)), ("left_hand", At(-.48f, 1.28f, .02f)),
+                ("right_hand", At(.48f, 1.28f, .02f)))
+        ]);
+
+    /// <summary>Balance recovery with counter-swinging arms and a corrective step.</summary>
+    public static GestureDefinition StumbleRecovery { get; } = new(
+        "soccer.stumble-recovery",
+        [
+            Frame(0d,
+                ("root", At(0, 0, 0)), ("pelvis", At(0, .94f, 0)), ("torso", At(0, 1.42f, 0)),
+                ("head", At(0, 1.86f, .02f)), ("support_foot", At(-.16f, 0, 0)),
+                ("striking_foot", At(.16f, 0, .18f)), ("left_hand", At(-.48f, 1.28f, 0)),
+                ("right_hand", At(.48f, 1.28f, 0))),
+            Frame(.3d,
+                ("root", At(.08f, 0, -.18f)), ("pelvis", At(.08f, .86f, -.18f, .12f)),
+                ("torso", At(.12f, 1.30f, -.28f, .28f)), ("head", At(.14f, 1.74f, -.34f)),
+                ("support_foot", At(-.16f, 0, -.12f)), ("striking_foot", At(.22f, .08f, .54f)),
+                ("left_hand", At(-.82f, 1.52f, -.18f)), ("right_hand", At(.72f, 1.70f, -.12f))),
+            Frame(.65d,
+                ("root", At(-.04f, 0, -.08f)), ("pelvis", At(-.04f, .92f, -.08f)),
+                ("torso", At(-.02f, 1.40f, -.02f, -.10f)), ("head", At(0, 1.84f, .02f)),
+                ("support_foot", At(-.16f, 0, .02f)), ("striking_foot", At(.16f, 0, .48f)),
+                ("left_hand", At(-.64f, 1.44f, .10f)), ("right_hand", At(.64f, 1.48f, .10f))),
+            Frame(1d,
+                ("root", At(0, 0, 0)), ("pelvis", At(0, .94f, 0)), ("torso", At(0, 1.42f, 0)),
+                ("head", At(0, 1.86f, .02f)), ("support_foot", At(-.16f, 0, 0)),
+                ("striking_foot", At(.16f, 0, .18f)), ("left_hand", At(-.48f, 1.28f, 0)),
+                ("right_hand", At(.48f, 1.28f, 0)))
+        ]);
+
     /// <summary>Desired grounded ball path for a pass; Physics resolves the achieved path.</summary>
     public static GestureDefinition BallGroundPassIntent { get; } = new(
         "soccer.ball-ground-pass-intent",
