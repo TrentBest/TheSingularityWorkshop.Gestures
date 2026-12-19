@@ -62,6 +62,7 @@ public static class GestureEvaluator
             var channel = Mix(sample.ChannelSeed ^ StableHash(transformName));
             var amplitudeUnit = ToUnitInterval(channel);
             var phaseUnit = ToUnitInterval(Mix(channel ^ 0xD1B54A32D192ED03UL));
+            var speedUnit = ToUnitInterval(Mix(channel ^ 0x94D049BB133111EBUL));
 
             GestureTrackVariationRange? trackRange = null;
             if (variation.TrackProfile is { } profile &&
@@ -72,7 +73,11 @@ public static class GestureEvaluator
                 ? 0d
                 : trackRange.MinimumProgressOffset +
                   ((trackRange.MaximumProgressOffset - trackRange.MinimumProgressOffset) * phaseUnit);
-            var trackProgress = Math.Clamp(progress + phaseOffset, 0d, 1d);
+            var trackSpeed = trackRange is null
+                ? 1d
+                : trackRange.MinimumSpeedMultiplier +
+                  ((trackRange.MaximumSpeedMultiplier - trackRange.MinimumSpeedMultiplier) * speedUnit);
+            var trackProgress = Math.Clamp((progress * trackSpeed) + phaseOffset, 0d, 1d);
 
             if (!TryEvaluateTransform(definition, transformName, trackProgress, out var pose))
                 continue;
