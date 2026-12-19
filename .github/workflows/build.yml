@@ -371,6 +371,7 @@ jobs:
                   'experienceMarker': 'name="workshop-experience"' in content and 'content="immersive-3d"' in content,
                   'previewMarker': 'name="workshop-preview"' in content and 'content="development"' in content,
                   'visiblePreviewLabel': 'DEVELOPMENT PREVIEW' in content,
+                  'generatedTraceReference': 'gesture-motion-trace.json' in content,
               }
               failed = [name for name, passed in checks.items() if not passed]
               ready = not failed
@@ -403,6 +404,10 @@ jobs:
         with:
           name: gesture-living-svgs
           path: docs/assets
+
+      - name: Require generated source-backed motion trace for an enabled preview
+        if: ${{ needs.pages-preview-readiness.outputs.ready == 'true' }}
+        run: test -s docs/assets/gesture-motion-trace.json
 
       - name: Route Pages root to the accepted experience or explicit development preview
         shell: python
