@@ -367,11 +367,12 @@ jobs:
                   'explicitlyEnabled': preview.get('enabled') is True,
                   'immersiveType': preview.get('experienceType') == 'immersive-3d',
                   'entrypoint': bool(entrypoint) and inside_docs and entrypoint_path.is_file(),
-                  'visualizeProvider': preview.get('rendererProvider') == 'visualize.browser-submission.v1',
+                  'visualizeProvider': preview.get('rendererProvider') == 'visualize.browser-submission.v1' and 'visualize.browser-submission.v1' in content,
                   'experienceMarker': 'name="workshop-experience"' in content and 'content="immersive-3d"' in content,
                   'previewMarker': 'name="workshop-preview"' in content and 'content="development"' in content,
                   'visiblePreviewLabel': 'DEVELOPMENT PREVIEW' in content,
                   'generatedTraceReference': 'gesture-motion-trace.json' in content,
+                  'gpuCanvas': '<canvas' in content.lower() and 'navigator.gpu' in content,
               }
               failed = [name for name, passed in checks.items() if not passed]
               ready = not failed
