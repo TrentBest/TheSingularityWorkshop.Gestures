@@ -8,7 +8,7 @@ namespace TheSingularityWorkshop.Gestures;
 /// Gestures deliberately does not prescribe a random-number generator. A host may
 /// derive these samples from stable identity, logical tick, and purpose keys, then
 /// pass the resulting values to the CPU reference evaluator. ChannelSeed is used
-/// only to derive stable per-transform amplitude variation; it is not a frame seed.
+/// to derive stable per-transform phase and amplitude variation; it is not a frame seed.
 /// </remarks>
 public readonly record struct GestureVariationSample(
     double SpeedUnit,
