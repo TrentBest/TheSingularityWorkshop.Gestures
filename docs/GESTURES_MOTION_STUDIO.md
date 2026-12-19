@@ -55,20 +55,21 @@ This route and its station names are a technical proposal, not canonical StoryBu
 
 The Motion Studio is one host-independent Workshop Experience, not five host-specific forks. Its canonical identity, immutable artifact roots, and semantic capability requirements belong to **Experiences** under the published `experience-manifest.schema.json` v1 contract. The candidate is tracked in [Experiences #85](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/issues/85); `gestures.motion-studio` is only a proposed key until Experiences assigns the canonical identity/version.
 
-The same canonical Experience and artifact closure should be consumable through:
+The same canonical Experience and artifact closure should be consumed through the client/tooling family:
 - **AnyApp** — native discovery, trust/evidence, selection, and launch;
 - **WebApp** — browser execution/presentation;
 - **MyVR** — XR device/session integration;
-- **ServerApp** — service and desktop computation/offload;
-- **ConsoleApp** — headless/bootstrap and diagnostic execution.
+- **ConsoleApp** — tooling, bootstrap, and headless diagnostics.
 
-These are host adapters over one canonical Experience, not separate motion-domain implementations or competing manifest/composition engines. Keep the ownership chain intact:
+**ServerApp is different:** it is an optional remote-compute/service host for explicitly delegable workloads, not a peer client presentation host. Gestures may declare a ServerApp capability requirement only after a concrete workload is implemented, measured, and safe to delegate.
+
+These are adapters over one canonical Experience, not separate motion-domain implementations or competing manifest/composition engines. Keep the ownership chain intact:
 
 - **Experiences** owns the portable Experience identity and host-independent manifest.
 - **Repository** owns immutable artifact storage, retrieval, and exact digest verification.
 - **FSM_COS** owns portable dependency-closure resolution/materialization and composition.
 - **FSM_Execution** owns the shared execution lifecycle.
-- **Each host** owns its platform/session, locally available capabilities, input/output, permissions, and presentation lifecycle.
+- **AnyApp/WebApp/MyVR/ConsoleApp** own their platform/session, locally available capabilities, input/output, permissions, and presentation lifecycle. **ServerApp** owns only approved remote role/session execution and delegated compute lifecycle.
 - **Gestures** supplies its domain MicroBundle capability and deterministic evidence; it does not own host startup or portable publication identity.
 
 The local `docs/experience-manifest.json` is only Gestures' **Pages delivery/readiness record**. It is not the canonical Experiences manifest and must not become a parallel runtime manifest. The canonical artifact root must use the portable ontology + exact version + SHA-256 identity; never substitute a numeric runtime ID, Repository blob index, or host-local slot. Gestures' exact artifact identity remains unset until the actual immutable artifact and closure are built and verified.
