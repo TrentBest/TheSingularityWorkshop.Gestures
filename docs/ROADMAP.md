@@ -6,7 +6,7 @@ See [Domain Completion Criteria](DOMAIN_COMPLETION_CRITERIA.md) for the explicit
 
 ## Milestone 0 — Reference contract (current)
 
-- [x] Engine-neutral .NET 8 library.
+- [x] Engine-neutral .NET 10 library (matches the current project target framework).
 - [x] Validated normalized keyframes and named anchors.
 - [x] CPU interpolation for position, rotation, and scale.
 - [x] Deterministic bounded speed and root-offset variation.
