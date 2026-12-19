@@ -13,6 +13,9 @@ public sealed class SoccerGestureCatalogTests
         Assert.Equal("soccer.kung-fu-kick", SoccerGestureCatalog.KungFuKick.Id);
         Assert.Equal("soccer.face-protection", SoccerGestureCatalog.FaceProtection.Id);
         Assert.Equal("soccer.hands-up-guard", SoccerGestureCatalog.HandsUpGuard.Id);
+        Assert.Equal("soccer.throw-in", SoccerGestureCatalog.ThrowIn.Id);
+        Assert.Equal("soccer.recoil", SoccerGestureCatalog.Recoil.Id);
+        Assert.Equal("soccer.stumble-recovery", SoccerGestureCatalog.StumbleRecovery.Id);
         Assert.Equal("soccer.ball-ground-pass-intent", SoccerGestureCatalog.BallGroundPassIntent.Id);
         Assert.Equal("soccer.ball-lofted-shot-intent", SoccerGestureCatalog.BallLoftedShotIntent.Id);
     }
@@ -53,6 +56,36 @@ public sealed class SoccerGestureCatalogTests
         Assert.True(response.LocalTransforms["right_hand"].Position.Y > initial.LocalTransforms["right_hand"].Position.Y);
         Assert.True(guard.LocalTransforms["left_hand"].Position.Y > 1.8f);
         Assert.True(guard.LocalTransforms["right_hand"].Position.Y > 1.8f);
+    }
+
+
+    [Fact]
+    public void ThrowInUsesAnOverheadTwoHandedRelease()
+    {
+        var setup = GestureEvaluator.Evaluate(SoccerGestureCatalog.ThrowIn, 0.35d, 1d);
+        var release = GestureEvaluator.Evaluate(SoccerGestureCatalog.ThrowIn, 0.65d, 1d);
+
+        Assert.True(setup.LocalTransforms["left_hand"].Position.Y > 2f);
+        Assert.True(setup.LocalTransforms["right_hand"].Position.Y > 2f);
+        Assert.True(release.LocalTransforms["left_hand"].Position.Z >
+                    setup.LocalTransforms["left_hand"].Position.Z);
+        Assert.True(release.LocalTransforms["right_hand"].Position.Z >
+                    setup.LocalTransforms["right_hand"].Position.Z);
+    }
+
+    [Fact]
+    public void RecoilAndStumbleRecoveryReturnTowardAStableStandingPose()
+    {
+        var recoil = GestureEvaluator.Evaluate(SoccerGestureCatalog.Recoil, 0.7d, 1d);
+        var recoilEnd = GestureEvaluator.Evaluate(SoccerGestureCatalog.Recoil, 1d, 1d);
+        var stumble = GestureEvaluator.Evaluate(SoccerGestureCatalog.StumbleRecovery, 0.3d, 1d);
+        var recovered = GestureEvaluator.Evaluate(SoccerGestureCatalog.StumbleRecovery, 1d, 1d);
+
+        Assert.True(recoil.LocalTransforms["root"].Position.Z < 0f);
+        Assert.True(recoilEnd.LocalTransforms["root"].Position.Z > recoil.LocalTransforms["root"].Position.Z);
+        Assert.True(stumble.LocalTransforms["torso"].Position.Z < recovered.LocalTransforms["torso"].Position.Z);
+        Assert.Equal(0f, recovered.LocalTransforms["root"].Position.X);
+        Assert.Equal(0f, recovered.LocalTransforms["root"].Position.Z);
     }
 
     [Fact]
