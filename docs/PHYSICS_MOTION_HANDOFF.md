@@ -16,7 +16,13 @@ That output is useful motion intent, but it is not by itself:
 
 The current evaluator's pose interpolation must not be described as a general (f(t)) physics solver. The spring-damper equation and motion-contribution catalogue remain exploratory research, not a frozen runtime contract.
 
-## 2. Evaluator time semantics that the adapter must preserve
+## 2. Inspectable per-transform traces
+
+`GestureMotionTraceSampler` is now an implemented inspection layer over the CPU reference evaluator. It emits the ordered solid pose samples and a separate time series for each named transform. This gives a consumer a precise source for drawing each point's path through space after the consumer has applied its own rig mapping and coordinate-frame composition.
+
+The trace is still local requested pose data. It is not a world-space physical-body trajectory, a force/impulse, a collision sweep, or achieved state. The renderer may ghost pose snapshots and draw individual transform trails, but Physics must consume an explicitly mapped request with declared units, frames, target identity, and motion semantics.
+
+## 3. Evaluator time semantics that the adapter must preserve
 
 The current `GestureEvaluator.EvaluateWithSample` accepts elapsed seconds and a positive duration, but its interpolation domain is normalized progress, not world time.
 
@@ -31,7 +37,7 @@ Therefore a host experiment must pin the exact definition/version, duration, var
 
 The evaluator's current interpolation is piecewise over normalized keyframe intervals. The one-sided finite-difference slopes can differ at a keyframe; the new regression test verifies that distinction for a fixture. It does not add derivative outputs. A host adapter may estimate segment slopes for a declared linear-translation fixture, but must mark the keyframe boundary as derivative-discontinuous rather than expose an invented acceleration there.
 
-## 3. Proposed adapter boundary
+## 4. Proposed adapter boundary
 
 Keep Gestures and Physics independently usable. A host-side adapter should map a versioned Gesture definition and target mapping into an explicit motion request for Physics. The Physics core must not reference Gestures types.
 
@@ -48,7 +54,7 @@ The adapter contract should identify:
 
 A target path and a force contribution are not interchangeable. A prescribed actuator path can move a mechanism kinematically while Physics accounts for contact reactions where supported. A controller target can be resisted or displaced by Physics. A force/torque contribution must instead declare units, frame, application point, activation, and validity.
 
-## 4. Derivatives and time evaluation
+## 5. Derivatives and time evaluation
 
 The adapter must not promise derivatives that the source evaluator does not provide.
 
@@ -59,7 +65,7 @@ The adapter must not promise derivatives that the source evaluator does not prov
 
 Physics uses these declarations to choose a safe prediction interval and conservative swept-volume bounds. If the path cannot be bounded safely, the adapter must expose that limitation rather than manufacture certainty.
 
-## 5. Physical authority and observations
+## 6. Physical authority and observations
 
 Physics owns the achieved physical state and confirms interactions. Gestures may supply intent and stable semantic anchors, but it does not decide whether contact occurred, whether a joint broke, whether a structure deformed, or whether a body completed its task.
 
