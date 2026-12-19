@@ -4,7 +4,6 @@
 
 [![Build](https://github.com/TrentBest/TheSingularityWorkshop.Gestures/actions/workflows/build.yml/badge.svg?branch=development)](https://github.com/TrentBest/TheSingularityWorkshop.Gestures/actions/workflows/build.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![codecov](https://codecov.io/gh/TrentBest/TheSingularityWorkshop.Gestures/branch/development/graph/badge.svg)](https://codecov.io/gh/TrentBest/TheSingularityWorkshop.Gestures)
 
 ![](docs/assets/dividers/star-gold.svg)
 
@@ -52,7 +51,7 @@ Examples include a soldier entering a vehicle cockpit using anchors supplied by 
 
 ## 🐇 Rabbit and soldier consumer proofs
 
-The [Rabbit and Soldier Consumer Vertical Slices](docs/RABBIT_AND_SOLDIER_CONSUMER_VERTICAL_SLICES.md) define two deliberately different consumers of the same engine-neutral procedure/evaluation foundation. The rabbit proof prioritizes species-correct gather/launch/flight/forepaw-first landing and independent ear response; the soldier proof grows the existing rig-independent tactical-advance fixture without moving tactical authority out of raWWar. These are implementation targets, not claims that a complete 3D rig runtime or either end-to-end consumer integration already exists. FSM_API owns Bunnies behavioral state, raWWar owns soldier intent/formation/consequences, Physics owns achieved physical outcomes, and StoryBuilder owns destination canon and authored visitor route.
+The [Rabbit and Soldier Consumer Vertical Slices](docs/RABBIT_AND_SOLDIER_CONSUMER_VERTICAL_SLICES.md) define two deliberately different consumers of the same engine-neutral procedure/evaluation foundation. The rabbit proof now has a public [Rabbit Gesture Catalog](docs/RABBIT_ARTICULATED_GESTURE_FIXTURE.md): reusable listening, hindlimb-driven hop, and alternating forepaw dig procedures. Stable identity-keyed per-transform translation-amplitude variation gives individuals distinct but replayable motion fingerprints. [SingularityBunnies](https://github.com/TrentBest/SingularityBunnies) now pins this source and has a native .NET 10 consumer adapter with deterministic replay, iteration-order independence, and rig-mapping diagnostics. This is a native reference-evaluation proof; it is not yet a live FSM_API articulation hierarchy, concrete asset retargeting, browser Pages integration, or Physics-backed tunneling. The soldier proof grows the existing rig-independent tactical-advance fixture without moving tactical authority out of raWWar. FSM_API owns Bunnies behavioral state, raWWar owns soldier intent/formation/consequences, Physics owns achieved physical outcomes, and StoryBuilder owns destination canon and authored visitor route.
 
 ## 🟣 02 Why
 
