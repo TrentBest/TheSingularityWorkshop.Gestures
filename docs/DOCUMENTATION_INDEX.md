@@ -37,6 +37,7 @@ This index follows the shared [FSM_COS Documentation Standard](https://github.co
 
 - [Legacy Evidence Page](index.html) — current HTML/2D evidence surface, explicitly not the final immersive destination.
 - [Living Motion Documentation](LIVING_MOTION_DOCUMENTATION.md) — generated reference motion.
+- [Gesture Motion Traces](GESTURE_MOTION_TRACES.md) — deterministic pose snapshots and per-transform local trajectories for spatial visualization.
 - [Rabbit Articulated Gesture Catalog](RABBIT_ARTICULATED_GESTURE_FIXTURE.md) — species-specific rest, listen, sniff, graze, groom, startle, hop, flee, and dig procedures; stable identity variation; and behaviour/physics ownership limits.
 - [Soldier Movement Gesture Catalog](SOLDIER_MOVEMENT_GESTURE.md) — reusable tactical advance, march, controlled halt, and salute procedures with provider-defined anchors.
 - [Feline Articulated Gesture Fixture](FELINE_ARTICULATED_GESTURE_FIXTURE.md) — feline-specific quadruped fixture.\n- [Canid Gesture Catalog](CANID_GESTURE_CATALOG.md) — reusable fox stride and dog resting-pose examples with provisional named-channel guidance.
