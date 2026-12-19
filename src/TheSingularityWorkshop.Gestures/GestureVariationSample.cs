@@ -2,14 +2,18 @@ namespace TheSingularityWorkshop.Gestures;
 
 /// <summary>
 /// Deterministic, caller-supplied unit samples for per-identity Gesture variation.
-/// Each channel must be finite and in the half-open interval [0, 1).
+/// Each unit channel must be finite and in the half-open interval [0, 1).
 /// </summary>
 /// <remarks>
 /// Gestures deliberately does not prescribe a random-number generator. A host may
 /// derive these samples from stable identity, logical tick, and purpose keys, then
-/// pass the resulting values to the CPU reference evaluator.
+/// pass the resulting values to the CPU reference evaluator. ChannelSeed is used
+/// only to derive stable per-transform amplitude variation; it is not a frame seed.
 /// </remarks>
-public readonly record struct GestureVariationSample(double SpeedUnit, double LateralUnit)
+public readonly record struct GestureVariationSample(
+    double SpeedUnit,
+    double LateralUnit,
+    ulong ChannelSeed = 0)
 {
     /// <summary>Validates both unit-interval samples.</summary>
     public void Validate()
