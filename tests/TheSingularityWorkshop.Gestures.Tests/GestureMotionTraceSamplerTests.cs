@@ -13,7 +13,7 @@ public sealed class GestureMotionTraceSamplerTests
         var trace = GestureMotionTraceSampler.Sample(definition, durationSeconds: 2d, sampleCount: 5);
 
         Assert.Equal(5, trace.Poses.Count);
-        Assert.Equal(["head", "root", "tail"], trace.Tracks.Select(track => track.TransformName));
+        Assert.Equal(new[] { "head", "root", "tail" }, trace.Tracks.Select(track => track.TransformName));
         Assert.Equal(trace.Tracks.Count, trace.TracksByTransform.Count);
 
         for (var sampleIndex = 0; sampleIndex < trace.Poses.Count; sampleIndex++)
@@ -68,7 +68,7 @@ public sealed class GestureMotionTraceSamplerTests
     }
 
     [Fact]
-    public void DoesNotMutateDefinitionOrPlaybackInputs()
+    public void DoesNotMutateDefinitionAcrossRepeatedSampling()
     {
         var definition = CreateGesture();
         var first = GestureMotionTraceSampler.Sample(definition, 1d, 9);
