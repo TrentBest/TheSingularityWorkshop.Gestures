@@ -62,7 +62,7 @@ public sealed class ArticulatedRigDefinition
     /// <summary>Stable caller-supplied rig identity.</summary>
     public string RigId { get; }
 
-    /// <summary>Transform from root-part local space into world space.</summary>
+    /// <summary>Transform from the rig reference frame into world space.</summary>
     public PoseTransform RootWorldTransform { get; }
 
     /// <summary>Optional explicit root identity; otherwise the unique parentless node is selected.</summary>
@@ -102,10 +102,10 @@ public sealed class ResolvedArticulatedRigPose
     /// <summary>Stable caller-supplied identity of the unique root part.</summary>
     public string RootPartId { get; }
 
-    /// <summary>Root-local-to-world anchor supplied by the rig owner.</summary>
+    /// <summary>Rig-reference-frame-to-world anchor supplied by the rig owner.</summary>
     public PoseTransform RootWorldTransform { get; }
 
-    /// <summary>Matrix form of <see cref="RootWorldTransform"/> using System.Numerics conventions.</summary>
+    /// <summary>Matrix form of the rig-to-world anchor using System.Numerics conventions.</summary>
     public Matrix4x4 RootWorldAnchor { get; }
 
     /// <summary>Resolved parts in deterministic parent-before-child order.</summary>
@@ -120,7 +120,7 @@ public static class ArticulatedRigPoseResolver
 {
     /// <summary>
     /// Resolves one rooted hierarchy. Each local matrix is multiplied by its parent's world matrix;
-    /// the root local matrix is multiplied by the caller-supplied root-to-world anchor.
+    /// the root local matrix is multiplied by the caller-supplied rig-to-world anchor.
     /// </summary>
     /// <exception cref="ArgumentException">The identity, root, topology, or transforms are invalid.</exception>
     public static ResolvedArticulatedRigPose Resolve(ArticulatedRigDefinition definition)
