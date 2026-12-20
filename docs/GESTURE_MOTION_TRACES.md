@@ -50,7 +50,7 @@ The current evaluator remains piecewise linear for translation/scale and uses qu
 
 ## Source-backed JSON fixture
 
-The .NET 10 tool at `tools/motion-trace-exporter` samples the real CPU evaluator and exports `docs/assets/gesture-motion-trace.json` with the exact source revision, provider-local coordinate semantics, pose snapshots, per-point tracks, and semantic anchors. CI generates and uploads this artifact for the Pages/Visualize consumer path; it is not manually redrawn or reimplemented in browser code. The Pages preview gate also requires the entrypoint to reference this generated fixture before it can deploy.
+The .NET 10 tool at `tools/motion-trace-exporter` samples the real CPU evaluator and exports `docs/assets/gesture-motion-trace.json` with the exact source revision, provider-local coordinate semantics, pose snapshots, per-point tracks, and semantic anchors. The procedure set includes soccer movement/defense examples and the existing soldier catalog (`soldier.march`, `soldier.controlled-halt`, `soldier.tactical-advance`, and `soldier.salute`). Soldier march uses bounded per-track phase, tempo, and translation-amplitude variation for feet and hands. CI generates and uploads this artifact for the Pages/Visualize consumer path; it is not manually redrawn or reimplemented in browser code. The Pages preview gate also requires the entrypoint to reference this generated fixture before it can deploy.
 
 ## Renderer / Visualize handoff
 
