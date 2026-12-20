@@ -1,6 +1,6 @@
 # Renderer pose handoff — proposal for review
 
-**Status: proposal only.** This is a boundary sketch based on the current Gestures and Renderer source, not an agreed or implemented integration contract.
+**Status: Gestures-side CPU pose resolution is implemented and test-backed; the cross-repository Renderer adapter remains in progress.** The neutral source contract is documented in [Articulated Rig Pose Resolution](ARTICULATED_RIG_POSE.md). Renderer’s receiving adapter is tracked in [Renderer issue #44](https://github.com/TrentBest/TheSingularityWorkshop.Renderer/issues/44), coordinated with [Gestures issue #52](https://github.com/TrentBest/TheSingularityWorkshop.Gestures/issues/52).
 
 WebPage implementation handoff: [GESTURES_RENDERER_WEBPAGELLM_HANDOFF.md](https://github.com/TrentBest/WebPage/blob/development/docs/integrations/GESTURES_RENDERER_WEBPAGELLM_HANDOFF.md). The handoff describes a truthful first visible experience and explicitly forbids presenting mock motion as evaluator output.
 
@@ -33,7 +33,7 @@ The current `EvaluatedPose` exposes:
 - `NormalizedProgress` — clamped progress in [0, 1].
 - `IsComplete` — whether the evaluator reached the requested duration.
 - `LocalTransforms` — a name-keyed map of `PoseTransform` values.
-- `RootOffset` — a deterministic presentation/root-projection offset.
+- `RootOffset` — a deterministic presentation/root-projection offset.\nThe new `ArticulatedRigPoseResolver` consumes an explicit `ArticulatedRigDefinition` and produces an immutable `ResolvedArticulatedRigPose`. Each node retains caller-supplied part/parent identity and local transform, alongside its resolved world matrix. The root identity and root-local-to-world anchor are retained in the snapshot. This is kinematic transform composition only; it does not turn the existing planar `StatefulJointNode` prototype into a general IK solver or claim physical achievement.
 
 The pose is presentation data, not authoritative world state. In particular, `IsComplete` means the time-based Gesture evaluation reached its end; it does not prove that a hand contacted a handhold, a foot landed, a vehicle was boarded, or a physical action succeeded.
 
@@ -89,7 +89,7 @@ This is not a reason to add a dependency from Renderer to Gestures. It means the
 
 ## Suggested first integration slice
 
-Start with one test-only adapter fixture, not a package dependency:
+Gestures now supplies the immutable source snapshot and focused CPU tests. The remaining first integration slice belongs in Renderer #44, not in a Gestures-to-Renderer package dependency:
 
 1. Evaluate a tiny two-keyframe Gesture at fixed progress values.
 2. Resolve its named local transforms through an explicit test rig map.
