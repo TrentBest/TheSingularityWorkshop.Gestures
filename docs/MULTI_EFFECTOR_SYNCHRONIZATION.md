@@ -4,7 +4,7 @@
 
 ## Contract
 
-A consumer defines ordered `GestureActionPhase` values and a `GestureActionSynchronizationGroup` on a `GestureActionProcedure`. The host then supplies:
+A consumer defines ordered `GestureActionPhase` values and a `GestureActionSynchronizationGroup` on a `GestureActionProcedure`. The procedure's stable `Id` and `Version` are copied into every evaluation result, alongside the group identity, so a consumer can correlate a result to the exact procedure contract it supplied. The host then supplies:
 
 - one `SpatialAffordanceDefinition` for each grouped phase;
 - one `GestureSpatialObservation` per phase, already normalized to a common monotonic nanosecond time basis;
@@ -42,7 +42,9 @@ if (result.Status == GestureActionSynchronizationStatus.Accepted)
 | `Rejected` | At least one affordance is rejected (for example outside target, too-low confidence, expired, future-dated) or the timestamp skew exceeds the declared limit. |
 | `Interrupted` | Tracking is missing/lost, an observation is stale, a member observation mismatches its declared frame, or the affordance definitions do not share one common frame. |
 
-The result retains each phase's own `SpatialAffordanceStatus` and optional observation timestamp in the group's declared member order. If a required observation is missing, that phase is reported as `TrackingUnavailable` with no timestamp. If definitions use different frames, individually accepted phase results remain visible but the aggregate is interrupted and `CoordinateFrame` is null.
+The result retains its procedure ID/version, group ID, each phase's own `SpatialAffordanceStatus`, and optional observation timestamp in the group's declared member order. If a required observation is missing, that phase is reported as `TrackingUnavailable` with no timestamp. If definitions use different frames, individually accepted phase results remain visible but the aggregate is interrupted and `CoordinateFrame` is null.
+
+The result is a deterministic evaluation snapshot, not a globally unique evaluation ID or a durable replay record. A consumer that needs replay/audit identity must retain the procedure version, affordance definitions, observations, and evaluation timestamp as its own evidence envelope; no persistence or evidence-vault behavior is implied here.
 
 ## Ownership and limits
 
