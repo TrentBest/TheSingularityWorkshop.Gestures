@@ -21,11 +21,11 @@ The implementation uses `System.Numerics` row-vector matrix composition:
 
 ```text
 local = Scale(localScale) * Rotation(localRotation) * Translation(localPosition)
-world(root) = local(root) * rootWorldAnchor
+world(root) = local(root) * rigWorldAnchor
 world(child) = local(child) * world(parent)
 ```
 
-The root/world anchor maps the root part's local coordinates into world coordinates. Every child transform maps that child's local coordinates into its parent's local coordinates. The resolver does not apply the anchor twice and does not infer an authoritative entity/world position.
+The rig/world anchor maps the rig reference frame into world coordinates. The root part's local transform maps root-part coordinates into that rig frame. Every child transform maps that child's local coordinates into its parent's local coordinates. The resolver does not apply the anchor twice and does not infer an authoritative entity/world position.
 
 Output is parent-before-child. Among currently resolvable siblings, ordinal part identity determines stable order, so input enumeration order cannot change the snapshot ordering or computed matrices.
 
