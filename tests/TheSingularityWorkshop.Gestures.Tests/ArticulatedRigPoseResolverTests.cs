@@ -66,6 +66,71 @@ public sealed class ArticulatedRigPoseResolverTests
         Assert.Throws<ArgumentException>(() => ArticulatedRigPoseResolver.Resolve(definition));
     }
 
+    [Fact]
+    public void SnapshotCarriesExplicitRootIdentityAndWorldAnchor()
+    {
+        var anchor = new PoseTransform(new(7, 8, 9),
+            Quaternion.CreateFromAxisAngle(Vector3.UnitY, 0.25f), new(2, 3, 4));
+        var definition = new ArticulatedRigDefinition("rig", anchor,
+            [Node("root", null, PoseTransform.Identity)], "root");
+
+        var pose = ArticulatedRigPoseResolver.Resolve(definition);
+
+        Assert.Equal("root", pose.RootPartId);
+        Assert.Equal(anchor, pose.RootWorldTransform);
+        Assert.Equal(Matrix4x4.CreateScale(anchor.Scale)
+            * Matrix4x4.CreateFromQuaternion(anchor.Rotation)
+            * Matrix4x4.CreateTranslation(anchor.Position), pose.RootWorldAnchor);
+    }
+
+    [Fact]
+    public void RejectsConfiguredRootThatDoesNotMatchUniqueParentlessPart()
+    {
+        var definition = new ArticulatedRigDefinition("rig", PoseTransform.Identity,
+            [Node("actual-root", null, PoseTransform.Identity)], "other-root");
+
+        Assert.Throws<ArgumentException>(() => ArticulatedRigPoseResolver.Resolve(definition));
+    }
+
+    [Fact]
+    public void RejectsDisconnectedCycleEvenWhenAValidRootExists()
+    {
+        var definition = new ArticulatedRigDefinition("rig", PoseTransform.Identity,
+        [
+            Node("root", null, PoseTransform.Identity),
+            Node("cycle-a", "cycle-b", PoseTransform.Identity),
+            Node("cycle-b", "cycle-a", PoseTransform.Identity)
+        ]);
+
+        var exception = Assert.Throws<ArgumentException>(() => ArticulatedRigPoseResolver.Resolve(definition));
+        Assert.Contains("cycle", exception.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void RejectsNullNodeEntriesAtDefinitionBoundary()
+    {
+        var nodes = new ArticulatedRigNodeDefinition[]
+        {
+            Node("root", null, PoseTransform.Identity),
+            null!
+        };
+
+        Assert.Throws<ArgumentException>(() =>
+            new ArticulatedRigDefinition("rig", PoseTransform.Identity, nodes));
+    }
+
+    [Fact]
+    public void RejectsResolvedWorldTransformOverflow()
+    {
+        var definition = new ArticulatedRigDefinition("rig", PoseTransform.Identity,
+        [
+            Node("root", null, new(new(float.MaxValue, 0, 0), Quaternion.Identity, Vector3.One)),
+            Node("child", "root", new(new(float.MaxValue, 0, 0), Quaternion.Identity, Vector3.One))
+        ]);
+
+        Assert.Throws<ArgumentException>(() => ArticulatedRigPoseResolver.Resolve(definition));
+    }
+
     private static ArticulatedRigNodeDefinition Node(string id, string? parent, PoseTransform local) =>
         new(id, parent, local);
 }
