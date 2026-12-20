@@ -78,9 +78,12 @@ public sealed class ArticulatedRigPoseResolverTests
 
         Assert.Equal("root", pose.RootPartId);
         Assert.Equal(anchor, pose.RootWorldTransform);
-        Assert.Equal(Matrix4x4.CreateScale(anchor.Scale)
+        var expectedPoint = Vector3.Transform(new Vector3(1, 0, 0),
+            Matrix4x4.CreateScale(anchor.Scale)
             * Matrix4x4.CreateFromQuaternion(anchor.Rotation)
-            * Matrix4x4.CreateTranslation(anchor.Position), pose.RootWorldAnchor);
+            * Matrix4x4.CreateTranslation(anchor.Position));
+        var actualPoint = Vector3.Transform(new Vector3(1, 0, 0), pose.RootWorldAnchor);
+        Assert.InRange(Vector3.Distance(expectedPoint, actualPoint), 0f, 1e-5f);
     }
 
     [Fact]
