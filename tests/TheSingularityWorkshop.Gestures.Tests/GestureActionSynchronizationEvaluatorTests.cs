@@ -110,6 +110,20 @@ public sealed class GestureActionSynchronizationEvaluatorTests
         Assert.All(result.Phases, phase => Assert.Equal(SpatialAffordanceStatus.Accepted, phase.Status));
     }
 
+    [Fact]
+    public void Rejects_an_affordance_bound_to_a_different_effector_than_its_declared_phase()
+    {
+        var definitions = Definitions();
+        definitions["left"] = CreateDefinition("right-hand", "player");
+
+        var result = GestureActionSynchronizationEvaluator.Evaluate(
+            CreateProcedure(20), "both-hands", definitions, Observations(100, 105), 200);
+
+        Assert.Equal(GestureActionSynchronizationStatus.Rejected, result.Status);
+        Assert.Equal(SpatialAffordanceStatus.EffectorMismatch, result.Phases[0].Status);
+        Assert.Equal(SpatialAffordanceStatus.Accepted, result.Phases[1].Status);
+    }
+
     private static GestureActionProcedure CreateProcedure(long maximumSkew) =>
         new("two-hand-panel", "1", [
             new GestureActionPhase("left", 0, "left-hand", "panel.left", 0, 1, "host.left"),
