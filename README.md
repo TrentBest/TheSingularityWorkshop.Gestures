@@ -144,7 +144,7 @@ This is a source-repository verification path, not a claim that the package has 
 - [Architecture](docs/ARCHITECTURE.md) — understand ownership boundaries and how evaluated poses reach the renderer.
 - [Coordinated Individuality Theory](docs/COORDINATED_INDIVIDUALITY_THEORY.md) — a textbook-oriented treatment of shared intent, stable individual expression, Physics-authoritative contact consequences, population scaling, observer-relative fidelity, propositions, and laboratory exercises.
 - [Data Model](docs/DATA_MODEL.md) — learn the initial keyframe, transform, anchor, and evaluated-output contracts.
-- [Articulated Motion Contract Proposal](docs/ARTICULATED_MOTION_CONTRACT_PROPOSAL.md) — separate joint, contact, breakage, and tool-constraint responsibilities before implementing them.
+- [Articulated Motion Contract Proposal](docs/ARTICULATED_MOTION_CONTRACT_PROPOSAL.md)\n- [Articulated Rig Pose Resolution](docs/ARTICULATED_RIG_POSE.md) — immutable, deterministic parent-to-world pose snapshots for Renderer consumers. — separate joint, contact, breakage, and tool-constraint responsibilities before implementing them.
 - [Articulated Topologies SVG](docs/assets/gesture-articulated-topologies.svg) — visual taxonomy of rig-neutral articulated mechanisms.
 - [Determinism](docs/DETERMINISM.md) — understand what stable evaluation means and which inputs determine the result.
 - [Motion Equation Exploration](docs/MOTION_EQUATION_EXPLORATION.md) — explore the candidate force, inertia, spring, damping, easing, and training-variance model. This is exploratory mathematics, not a frozen package contract.
