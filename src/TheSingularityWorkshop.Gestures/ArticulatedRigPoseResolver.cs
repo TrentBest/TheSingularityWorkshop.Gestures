@@ -29,8 +29,8 @@ public sealed record ArticulatedRigNodeDefinition
 }
 
 /// <summary>
-/// Immutable input topology for one articulated rig. The root transform maps the root part's
-/// local coordinates into world coordinates; child transforms are parent-relative.
+/// Immutable input topology for one articulated rig. The root transform maps the rig reference
+/// frame into world coordinates; the root part is relative to that frame, and children are parent-relative.
 /// </summary>
 public sealed class ArticulatedRigDefinition
 {
