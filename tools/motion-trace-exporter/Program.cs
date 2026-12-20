@@ -24,7 +24,13 @@ var procedures = new[]
     new ProcedureInput(SoccerGestureCatalog.Recoil, GestureVariation.None),
     new ProcedureInput(SoccerGestureCatalog.StumbleRecovery, GestureVariation.None),
     new ProcedureInput(SoccerGestureCatalog.BallGroundPassIntent, GestureVariation.None),
-    new ProcedureInput(SoccerGestureCatalog.BallLoftedShotIntent, GestureVariation.None)
+    new ProcedureInput(SoccerGestureCatalog.BallLoftedShotIntent, GestureVariation.None),
+    // Soldier traces are sampled from the same production evaluator and catalog as the
+    // external .NET consumer. They are requested local motion, never world/Physics outcomes.
+    new ProcedureInput(SoldierGestureCatalog.March, CreateSoldierMarchProfile()),
+    new ProcedureInput(SoldierGestureCatalog.ControlledHalt, GestureVariation.None),
+    new ProcedureInput(SoldierGestureCatalog.TacticalAdvance, GestureVariation.None),
+    new ProcedureInput(SoldierGestureCatalog.Salute, GestureVariation.None)
 };
 
 var outputPath = "docs/assets/gesture-motion-trace.json";
@@ -116,6 +122,19 @@ static GestureVariation CreateProfile(
                 maximumAmplitude,
                 minimumSpeed,
                 maximumSpeed)
+        ])
+    };
+
+static GestureVariation CreateSoldierMarchProfile() =>
+    new()
+    {
+        MaximumSpeedDeviation = 0.025d,
+        TrackProfile = new GestureTrackVariationProfile(
+        [
+            new GestureTrackVariationRange("left_foot", -0.018d, 0.018d, 0.97f, 1.03f, 0.98d, 1.02d),
+            new GestureTrackVariationRange("right_foot", -0.018d, 0.018d, 0.97f, 1.03f, 0.98d, 1.02d),
+            new GestureTrackVariationRange("left_hand", -0.012d, 0.012d, 0.98f, 1.02f, 0.99d, 1.01d),
+            new GestureTrackVariationRange("right_hand", -0.012d, 0.012d, 0.98f, 1.02f, 0.99d, 1.01d)
         ])
     };
 
