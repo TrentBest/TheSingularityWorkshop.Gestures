@@ -61,7 +61,7 @@ public sealed class GestureRigPoseEvaluatorTests
             CreateGesture(),
             0.5d,
             1d,
-            new GestureVariationSample(0.5d, 1d),
+            new GestureVariationSample(0.5d, 0.99999999d),
             new GestureVariation { MaximumLateralOffset = 0.25f });
         var result = GestureRigPoseEvaluator.Resolve(
             "wave",
