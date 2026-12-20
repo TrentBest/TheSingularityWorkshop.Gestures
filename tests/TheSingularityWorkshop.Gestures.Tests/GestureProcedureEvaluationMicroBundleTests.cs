@@ -90,11 +90,16 @@ public sealed class GestureProcedureEvaluationMicroBundleTests
             GestureTrackingState.Tracked);
 
         Assert.IsAssignableFrom<IMicroBundle>(bundle);
-        Assert.Empty(bundle.Dependencies);
         Assert.Equal(161803UL, bundle.Descriptor.Id);
+        Assert.Equal("0.1.0-alpha.1", bundle.Descriptor.Version);
+        Assert.Empty(bundle.Descriptor.Dependencies);
+        Assert.Empty(bundle.Descriptor.Providers);
+        Assert.Empty(bundle.Dependencies);
         Assert.Equal(
             SpatialAffordanceStatus.Accepted,
             bundle.Evaluate(definition, observation, evaluatedAtNanoseconds: 120).Status);
+        Assert.Throws<ArgumentNullException>(() => bundle.Load(null!));
+        Assert.Throws<ArgumentNullException>(() => bundle.Arbitrate(null!, roundIndex: 0));
     }
 
     private static GestureDefinition CreateDefinition()
