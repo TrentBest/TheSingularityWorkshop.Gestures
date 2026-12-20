@@ -20,7 +20,9 @@ public sealed class ArticulatedRigPoseResolverTests
         var hand = Assert.Single(pose.Nodes.Where(node => node.PartId == "hand"));
         var position = Vector3.Transform(Vector3.Zero, hand.WorldTransform);
 
-        Assert.Equal(new Vector3(10, 4, 0), position, 4);
+        Assert.Equal(10f, position.X, 4);
+        Assert.Equal(4f, position.Y, 4);
+        Assert.Equal(0f, position.Z, 4);
         Assert.Equal("root", hand.ParentPartId);
     }
 
@@ -33,7 +35,7 @@ public sealed class ArticulatedRigPoseResolverTests
             [Node("a-root", null, PoseTransform.Identity), Node("z-child", "a-root", PoseTransform.Identity)]));
 
         Assert.Equal(new[] { "a-root", "z-child" }, a.Nodes.Select(node => node.PartId));
-        Assert.Equal(a.Nodes, b.Nodes);
+        Assert.Equal(a.Nodes.ToArray(), b.Nodes.ToArray());
     }
 
     [Fact]
