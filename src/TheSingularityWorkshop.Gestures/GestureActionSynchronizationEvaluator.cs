@@ -104,6 +104,14 @@ public static class GestureActionSynchronizationEvaluator
             }
 
             timestamps.Add(observation.TimestampNanoseconds);
+            if (!string.Equals(definition.EffectorId, phase.EffectorId, StringComparison.Ordinal))
+            {
+                results.Add(new GestureActionPhaseEvaluation(
+                    phase.Id, phase.EffectorId, SpatialAffordanceStatus.EffectorMismatch, observation.TimestampNanoseconds));
+                rejected = true;
+                continue;
+            }
+
             var evaluation = SpatialAffordanceEvaluator.Evaluate(definition, observation, evaluatedAtNanoseconds);
             results.Add(new GestureActionPhaseEvaluation(
                 phase.Id, phase.EffectorId, evaluation.Status, observation.TimestampNanoseconds));
