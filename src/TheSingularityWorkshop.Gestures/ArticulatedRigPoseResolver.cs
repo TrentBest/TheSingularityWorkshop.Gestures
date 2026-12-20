@@ -123,10 +123,23 @@ public static class ArticulatedRigPoseResolver
         return new ResolvedArticulatedRigPose(definition.RigId, Array.AsReadOnly(output.ToArray()));
     }
 
-    private static Matrix4x4 ToMatrix(PoseTransform transform) =>
-        Matrix4x4.CreateScale(transform.Scale) *
-        Matrix4x4.CreateFromQuaternion(Quaternion.Normalize(transform.Rotation)) *
-        Matrix4x4.CreateTranslation(transform.Position);
+    private static Matrix4x4 ToMatrix(PoseTransform transform)
+    {
+        var rotation = NormalizeOrIdentity(transform.Rotation);
+        return Matrix4x4.CreateScale(transform.Scale) *
+            Matrix4x4.CreateFromQuaternion(rotation) *
+            Matrix4x4.CreateTranslation(transform.Position);
+    }
+
+    private static Quaternion NormalizeOrIdentity(Quaternion value)
+    {
+        var max = MathF.Max(MathF.Max(MathF.Abs(value.X), MathF.Abs(value.Y)),
+            MathF.Max(MathF.Abs(value.Z), MathF.Abs(value.W)));
+        if (max < 1e-6f)
+            return Quaternion.Identity;
+        var scaled = new Quaternion(value.X / max, value.Y / max, value.Z / max, value.W / max);
+        return Quaternion.Normalize(scaled);
+    }
 
     private static bool IsFinite(Matrix4x4 m) =>
         float.IsFinite(m.M11) && float.IsFinite(m.M12) && float.IsFinite(m.M13) && float.IsFinite(m.M14) &&
