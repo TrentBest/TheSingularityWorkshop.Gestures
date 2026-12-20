@@ -54,6 +54,23 @@ public sealed class GestureMicroBundleCompositionTests
             composedSpatial.Evaluate(affordance, observation, evaluatedAtNanoseconds: 120).Status);
     }
 
+    [Fact]
+    public void FsmCos_fails_closed_when_the_catalog_cannot_resolve_the_exact_spatial_capability_version()
+    {
+        var spatialBundle = new SpatialAffordanceEvaluationMicroBundle(41002, "0.1.0-alpha.1");
+        var manifest = new RuntimeManifest(
+            RuntimeId: 91002,
+            Bundles:
+            [
+                new MicroBundleManifestEntry(spatialBundle.Descriptor.Id, "0.1.0-alpha.2")
+            ]);
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            new FsmCos(new InMemoryCatalog(spatialBundle)).Execute(manifest));
+
+        Assert.Contains("could not be resolved", exception.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
     private static GestureDefinition CreateDefinition()
     {
         var start = PoseTransform.Identity;
