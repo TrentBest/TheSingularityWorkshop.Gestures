@@ -17,7 +17,7 @@ public sealed class ArticulatedRigPoseResolverTests
         ]);
 
         var pose = ArticulatedRigPoseResolver.Resolve(definition);
-        var hand = Assert.Single(pose.Nodes.Where(node => node.PartId == "hand"));
+        var hand = Assert.Single(pose.Nodes, node => node.PartId == "hand");
         var position = Vector3.Transform(Vector3.Zero, hand.WorldTransform);
 
         Assert.Equal(10f, position.X, 4);
