@@ -22,6 +22,8 @@ public readonly record struct GestureActionPhaseEvaluation(
 public sealed class GestureActionSynchronizationEvaluation
 {
     internal GestureActionSynchronizationEvaluation(
+        string procedureId,
+        string procedureVersion,
         string groupId,
         GestureActionSynchronizationStatus status,
         string? coordinateFrame,
@@ -29,6 +31,8 @@ public sealed class GestureActionSynchronizationEvaluation
         long? maximumObservationTimestampNanoseconds,
         IReadOnlyList<GestureActionPhaseEvaluation> phases)
     {
+        ProcedureId = procedureId;
+        ProcedureVersion = procedureVersion;
         GroupId = groupId;
         Status = status;
         CoordinateFrame = coordinateFrame;
@@ -37,6 +41,10 @@ public sealed class GestureActionSynchronizationEvaluation
         Phases = phases;
     }
 
+    /// <summary>Stable semantic identity of the evaluated procedure definition.</summary>
+    public string ProcedureId { get; }
+    /// <summary>Version label of the evaluated procedure definition.</summary>
+    public string ProcedureVersion { get; }
     /// <summary>Identity of the synchronization group in the procedure.</summary>
     public string GroupId { get; }
     /// <summary>Accepted, rejected, or interrupted aggregate outcome.</summary>
@@ -141,6 +149,8 @@ public static class GestureActionSynchronizationEvaluator
                 : GestureActionSynchronizationStatus.Accepted;
 
         return new GestureActionSynchronizationEvaluation(
+            procedure.Id,
+            procedure.Version,
             group.Id,
             status,
             commonFrame,
