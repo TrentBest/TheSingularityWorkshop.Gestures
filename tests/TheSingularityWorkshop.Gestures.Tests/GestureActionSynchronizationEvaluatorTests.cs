@@ -101,9 +101,12 @@ public sealed class GestureActionSynchronizationEvaluatorTests
     {
         var definitions = Definitions();
         definitions["right"] = CreateDefinition("right-hand", "world");
+        var observations = Observations(100, 105);
+        observations["right"] = new GestureSpatialObservation(
+            "right-hand", 105, "world", Vector3.Zero, 0.95, GestureTrackingState.Tracked);
 
         var result = GestureActionSynchronizationEvaluator.Evaluate(
-            CreateProcedure(20), "both-hands", definitions, Observations(100, 105), 200);
+            CreateProcedure(20), "both-hands", definitions, observations, 200);
 
         Assert.Equal(GestureActionSynchronizationStatus.Interrupted, result.Status);
         Assert.Null(result.CoordinateFrame);
