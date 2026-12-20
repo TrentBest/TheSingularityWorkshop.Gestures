@@ -23,7 +23,7 @@ public sealed class ArticulatedRigPoseResolverTests
         Assert.Equal(10f, position.X, 4);
         Assert.Equal(4f, position.Y, 4);
         Assert.Equal(0f, position.Z, 4);
-        Assert.Equal("root", hand.ParentPartId);
+        Assert.Equal("forearm", hand.ParentPartId);
     }
 
     [Fact]
