@@ -68,7 +68,10 @@ public sealed class GestureRigPoseEvaluatorTests
             pose,
             "rig",
             PoseTransform.Identity,
-            [new GestureRigPartBinding("hips-track", "pelvis", null, PoseTransform.Identity)]);
+            [
+                new GestureRigPartBinding("hips-track", "pelvis", null, PoseTransform.Identity),
+                new GestureRigPartBinding("hand-track", "left-hand", "pelvis", PoseTransform.Identity)
+            ]);
 
         Assert.Equal(0.25f, result.GesturePose.RootOffset.X, 6);
         Assert.Equal(Matrix4x4.Identity, result.RigPose.RootWorldAnchor);
