@@ -14,6 +14,9 @@ public sealed class GestureActionSynchronizationEvaluatorTests
             procedure, "both-hands", Definitions(), Observations(leftTimestamp: 100, rightTimestamp: 115), 200);
 
         Assert.Equal(GestureActionSynchronizationStatus.Accepted, result.Status);
+        Assert.Equal("two-hand-panel", result.ProcedureId);
+        Assert.Equal("1", result.ProcedureVersion);
+        Assert.Equal("both-hands", result.GroupId);
         Assert.Equal("player", result.CoordinateFrame);
         Assert.Equal(100L, result.MinimumObservationTimestampNanoseconds);
         Assert.Equal(115L, result.MaximumObservationTimestampNanoseconds);
