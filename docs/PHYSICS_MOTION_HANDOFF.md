@@ -20,7 +20,9 @@ The current evaluator's pose interpolation must not be described as a general (f
 
 `GestureMotionTraceSampler` is now an implemented inspection layer over the CPU reference evaluator. It emits the ordered solid pose samples and a separate time series for each named transform. This gives a consumer a precise source for drawing each point's path through space after the consumer has applied its own rig mapping and coordinate-frame composition.
 
-The trace is still local requested pose data. It is not a world-space physical-body trajectory, a force/impulse, a collision sweep, or achieved state. The renderer may ghost pose snapshots and draw individual transform trails, but Physics must consume an explicitly mapped request with declared units, frames, target identity, and motion semantics.
+The trace is still local requested pose data. Gestures now also provides a separate, implemented kinematic mapping path: `GestureRigPoseEvaluator` maps evaluated transform tracks through caller-supplied `GestureRigPartBinding` entries into a `ResolvedArticulatedRigPose`, and `GestureRigAnchorResolver` maps declared semantic anchors through explicit `GestureRigAnchorBinding` entries into an immutable `ResolvedGestureAnchorSet`. The evaluated-pose anchor overload verifies and retains both Gesture and rig identity. The root projection offset remains separate from the rig-to-world transform; the host decides whether and how that presentation-level offset participates in its projection.
+
+These resolved world transforms are still kinematic pose data, not a world-space physical-body trajectory with declared geometry and motion bounds. They are not a force/impulse, collision sweep, contact result, or achieved state. The renderer may ghost resolved pose snapshots and draw individual transform trails, but Physics must consume an explicitly mapped request with declared units, frames, target identity, geometry, and motion semantics.
 
 ## 3. Evaluator time semantics that the adapter must preserve
 
@@ -44,7 +46,7 @@ Keep Gestures and Physics independently usable. A host-side adapter should map a
 The adapter contract should identify:
 
 - Gesture definition ID/version and deterministic variation inputs;
-- target body identity and transform mapping;
+- target body identity and transform mapping (the current Gestures-side track-to-part and semantic-anchor-to-part mappings are explicit kinematic inputs, not Physics body/geometry mappings);
 - logical time origin, duration, and progress/evaluation policy;
 - coordinate frame and units;
 - whether the result is a prescribed kinematic path, a controller target, or a typed physical contribution;
