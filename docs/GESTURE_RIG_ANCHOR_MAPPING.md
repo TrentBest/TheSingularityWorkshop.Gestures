@@ -10,6 +10,31 @@ Gesture definitions may declare semantic anchors such as a hand grip, paw contac
 
 The binding is intentionally explicit. A quadruped may map a paw contact to a hindlimb endpoint; a mechanism may map a tool-tip anchor to a carriage; a humanoid may map a hand grip to a hand part. Gestures does not infer those choices.
 
+
+## Resolving anchors from an evaluated Gesture
+
+When a consumer already has an `EvaluatedGestureRigPose`, use the identity-checking overload rather than separately passing a raw anchor list and rig snapshot:
+
+```csharp
+var evaluated = GestureRigPoseEvaluator.Evaluate(
+    gesture,
+    rigId: "performer.rig",
+    rigToWorld: PoseTransform.Identity,
+    bindings: rigPartBindings,
+    elapsedSeconds: elapsedSeconds,
+    durationSeconds: durationSeconds);
+
+var anchors = GestureRigAnchorResolver.Resolve(
+    gesture,
+    evaluated,
+    [
+        new GestureRigAnchorBinding("wall.contact-left", "performer.left-hand"),
+        new GestureRigAnchorBinding("wall.contact-right", "performer.right-hand")
+    ]);
+```
+
+The overload rejects a Gesture definition whose ID does not match the evaluated rig pose. It then resolves the definition's own declared anchors against that exact rig snapshot. Track-to-part bindings and semantic-anchor-to-part bindings remain separate explicit decisions: a host may map an animated hand track to a rig part, then map one or more semantic contacts onto that same part with distinct local offsets.
+
 ## Guarantees and limits
 
 - Every declared anchor must have exactly one mapping.
