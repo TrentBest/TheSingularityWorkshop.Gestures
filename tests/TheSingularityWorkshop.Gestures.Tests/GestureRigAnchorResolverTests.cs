@@ -6,6 +6,65 @@ namespace TheSingularityWorkshop.Gestures.Tests;
 
 public sealed class GestureRigAnchorResolverTests
 {
+
+    [Fact]
+    public void ResolvesGestureAnchorsFromTheMatchingEvaluatedRigPose()
+    {
+        var gesture = new GestureDefinition("mime.test-contact",
+        [
+            new GestureKeyframe(0d, new Dictionary<string, PoseTransform>
+            {
+                ["hand-track"] = PoseTransform.Identity
+            }),
+            new GestureKeyframe(1d, new Dictionary<string, PoseTransform>
+            {
+                ["hand-track"] = new PoseTransform(new(0, 2, 0), Quaternion.Identity, Vector3.One)
+            })
+        ],
+        [
+            new GestureAnchor("hand.contact", "hand-track",
+                new PoseTransform(new(0, 0, .5f), Quaternion.Identity, Vector3.One))
+        ]);
+        var evaluated = GestureRigPoseEvaluator.Evaluate(
+            gesture, "performer.rig", PoseTransform.Identity,
+            [new GestureRigPartBinding("hand-track", "left-hand", null, PoseTransform.Identity)],
+            elapsedSeconds: 1d, durationSeconds: 1d);
+
+        var anchors = GestureRigAnchorResolver.Resolve(
+            gesture, evaluated,
+            [new GestureRigAnchorBinding("hand.contact", "left-hand")]);
+
+        var anchor = Assert.Single(anchors.Anchors);
+        Assert.Equal("mime.test-contact", evaluated.GestureId);
+        Assert.Equal("performer.rig", anchors.RigId);
+        Assert.Equal(new Vector3(0, 2, .5f),
+            Vector3.Transform(Vector3.Zero, anchor.WorldTransform));
+    }
+
+    [Fact]
+    public void RejectsGestureDefinitionThatDoesNotMatchEvaluatedRigPose()
+    {
+        var original = new GestureDefinition("original",
+        [
+            new GestureKeyframe(0d, new Dictionary<string, PoseTransform> { ["hand"] = PoseTransform.Identity }),
+            new GestureKeyframe(1d, new Dictionary<string, PoseTransform> { ["hand"] = PoseTransform.Identity })
+        ]);
+        var other = new GestureDefinition("other",
+        [
+            new GestureKeyframe(0d, new Dictionary<string, PoseTransform> { ["hand"] = PoseTransform.Identity }),
+            new GestureKeyframe(1d, new Dictionary<string, PoseTransform> { ["hand"] = PoseTransform.Identity })
+        ]);
+        var evaluated = GestureRigPoseEvaluator.Evaluate(
+            original, "rig", PoseTransform.Identity,
+            [new GestureRigPartBinding("hand", "hand-part", null, PoseTransform.Identity)],
+            0d, 1d);
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            GestureRigAnchorResolver.Resolve(other, evaluated, []));
+
+        Assert.Contains("belongs to Gesture 'original'", exception.Message);
+    }
+
     [Fact]
     public void ResolvesSemanticAnchorThroughExplicitPartMapping()
     {
