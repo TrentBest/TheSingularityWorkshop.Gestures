@@ -115,6 +115,29 @@ public static class GestureRigAnchorResolver
         return new ResolvedGestureAnchorSet(rigPose.RigId, resolved);
     }
 
+
+    /// <summary>
+    /// Resolves the semantic anchors declared by a Gesture against its already evaluated rig pose.
+    /// </summary>
+    /// <remarks>
+    /// This overload keeps the Gesture identity and the evaluated rig snapshot together at the
+    /// consumer boundary. The caller still supplies every semantic-anchor-to-part mapping.
+    /// </remarks>
+    public static ResolvedGestureAnchorSet Resolve(
+        GestureDefinition definition,
+        EvaluatedGestureRigPose evaluatedRigPose,
+        IEnumerable<GestureRigAnchorBinding> bindings)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(evaluatedRigPose);
+        if (!StringComparer.Ordinal.Equals(definition.Id, evaluatedRigPose.GestureId))
+            throw new ArgumentException(
+                $"Evaluated rig pose belongs to Gesture '{evaluatedRigPose.GestureId}', not '{definition.Id}'.",
+                nameof(evaluatedRigPose));
+
+        return Resolve(definition.Anchors, evaluatedRigPose.RigPose, bindings);
+    }
+
     private static Matrix4x4 ToMatrix(PoseTransform transform)
     {
         var rotation = transform.Rotation;
