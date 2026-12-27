@@ -36,6 +36,7 @@ public sealed class GestureRigAnchorResolverTests
 
         var anchor = Assert.Single(anchors.Anchors);
         Assert.Equal("mime.test-contact", evaluated.GestureId);
+        Assert.Equal("mime.test-contact", anchors.GestureId);
         Assert.Equal("performer.rig", anchors.RigId);
         Assert.Equal(new Vector3(0, 2, .5f),
             Vector3.Transform(Vector3.Zero, anchor.WorldTransform));
