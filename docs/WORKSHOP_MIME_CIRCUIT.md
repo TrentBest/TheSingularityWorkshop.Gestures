@@ -1,6 +1,6 @@
 # Workshop Mime Circuit — exploratory design and first Gesture catalogue
 
-**Status: exploratory design, not StoryBuilder canon or a finished 3D experience.** This document commissions a distinctive mime performer for the Motion Studio and proposes a reusable, deterministic procedure repertoire. Canonical performer identity, dialogue, scene/beat IDs, and route remain StoryBuilder-owned.
+**Status: exploratory design plus a source-backed CPU procedure catalogue; not StoryBuilder canon or a finished 3D experience.** This document commissions a distinctive mime performer for the Motion Studio and records the reusable procedure repertoire. Canonical performer identity, dialogue, scene/beat IDs, and route remain StoryBuilder-owned.
 
 ## The big idea
 
@@ -72,7 +72,7 @@ The current evaluator interpolates translation/scale piecewise-linearly and rota
 | Negative boundary | Missing/stale/wrong-frame anchor is reported by the consumer, not fabricated by Gestures |
 | Outcome honesty | No test labels a requested hand/foot pose as achieved contact or balance |
 
-## Ownership and integration map
+## Source-backed first implementation\n\nThe first five procedures now exist in `MotionStudioMimeGestureCatalog` on `development`: `mime.wall-resistance`, `mime.elevator-ride`, `mime.invisible-box`, `mime.rope-balance`, and the intentionally absurd `mime.digital-elevator-glitch`. Each pairs an immutable `GestureDefinition` with named normalized `MotionStudioMimePhase` intervals and provider-local semantic anchors. `MotionStudioMimeGestureCatalogTests` exercises deterministic CPU evaluation, phase coverage, anchor-channel availability, and `GestureMotionTraceSampler` pose/track parity.\n\nThe source-backed implementation and focused test command are documented in [Motion Studio Mime Gesture Catalog](MOTION_STUDIO_MIME_GESTURES.md). This closes the initial catalogue slice only: it does not create a canonical StoryBuilder character, resolve a rig, move a platform, solve rope tension/balance, detect collision, or render a 3D scene.\n\n## Ownership and integration map
 
 | Concern | Authority |
 |---|---|
