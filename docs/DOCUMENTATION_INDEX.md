@@ -39,7 +39,8 @@ This index follows the shared [FSM_COS Documentation Standard](https://github.co
 - [Living Motion Documentation](LIVING_MOTION_DOCUMENTATION.md) — generated reference motion.
 - [Gesture Motion Traces](GESTURE_MOTION_TRACES.md) — deterministic pose snapshots and per-transform local trajectories for spatial visualization.\n- [Motion Studio Mime Gesture Catalog](MOTION_STUDIO_MIME_GESTURES.md) — source-backed wall, elevator, box, rope, and digital-reality mime procedures with deterministic trace tests.\n- [Workshop Mime Circuit](WORKSHOP_MIME_CIRCUIT.md) — exploratory cross-repository mime concept and ownership boundaries.
 - [Visualize Browser Handoff](VISUALIZE_BROWSER_HANDOFF.md) — exact provider-owned v1 frame envelope, multi-command WebGPU consumer, and the Gestures-to-scene adapter still required.
-- [Articulated Rig Pose Resolution](ARTICULATED_RIG_POSE_RESOLUTION.md) — deterministic parent/local-to-world pose snapshot for the Renderer handoff.
+- [Articulated Rig Pose Resolution](ARTICULATED_RIG_POSE_RESOLUTION.md)
+- [Gesture Rig Anchor Mapping](GESTURE_RIG_ANCHOR_MAPPING.md) — explicit semantic Gesture anchor bindings into caller-owned articulated rigs. — deterministic parent/local-to-world pose snapshot for the Renderer handoff.
 - [Rabbit Articulated Gesture Catalog](RABBIT_ARTICULATED_GESTURE_FIXTURE.md) — species-specific rest, listen, sniff, graze, groom, startle, hop, flee, and dig procedures; stable identity variation; and behaviour/physics ownership limits.
 - [Soldier Movement Gesture Catalog](SOLDIER_MOVEMENT_GESTURE.md) — reusable tactical advance, march, controlled halt, and salute procedures with provider-defined anchors.
 - [Soccer Gesture Catalog](SOCCER_GESTURE_CATALOG.md) — distinct pass/shot/kung-fu strike procedures, defensive reactions, and Physics-owned ball-flight intent.
