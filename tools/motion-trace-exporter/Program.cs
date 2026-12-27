@@ -31,7 +31,10 @@ var procedures = new[]
     new ProcedureInput(SoldierGestureCatalog.ControlledHalt, GestureVariation.None),
     new ProcedureInput(SoldierGestureCatalog.TacticalAdvance, GestureVariation.None),
     new ProcedureInput(SoldierGestureCatalog.Salute, GestureVariation.None)
-};
+}
+.Concat(MotionStudioMimeGestureCatalog.All.Select(procedure =>
+    new ProcedureInput(procedure.Gesture, GestureVariation.None)))
+.ToArray();
 
 var outputPath = "docs/assets/gesture-motion-trace.json";
 var sourceRevision = Environment.GetEnvironmentVariable("GITHUB_SHA") ?? "local-uncommitted";
