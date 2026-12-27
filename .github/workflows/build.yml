@@ -117,7 +117,7 @@ jobs:
       - name: Generate spatial affordance trace from the deterministic CPU evaluator
         run: dotnet run --project tools/spatial-affordance-demo/spatial-affordance-demo.csproj --configuration Release -- --output docs/assets/spatial-affordance-trace.json
 
-      - name: Export source-backed soccer pose snapshots and per-point motion tracks
+      - name: Export source-backed soccer, soldier, and Motion Studio mime pose snapshots and per-point motion tracks
         run: dotnet run --project tools/motion-trace-exporter/motion-trace-exporter.csproj --configuration Release --no-build -- --output docs/assets/gesture-motion-trace.json --source-revision "${{ github.sha }}"
 
       - name: Validate documentation SVG XML and visible provenance
