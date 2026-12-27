@@ -31,14 +31,21 @@ public readonly record struct ResolvedGestureAnchor(
 /// <summary>Immutable resolved semantic anchors for one evaluated rig pose.</summary>
 public sealed class ResolvedGestureAnchorSet
 {
-    internal ResolvedGestureAnchorSet(string rigId, IReadOnlyList<ResolvedGestureAnchor> anchors)
+    internal ResolvedGestureAnchorSet(
+        string rigId,
+        IReadOnlyList<ResolvedGestureAnchor> anchors,
+        string? gestureId = null)
     {
         RigId = rigId;
+        GestureId = gestureId;
         Anchors = new ReadOnlyCollection<ResolvedGestureAnchor>(anchors.ToArray());
     }
 
     /// <summary>Identity of the rig snapshot used for resolution.</summary>
     public string RigId { get; }
+
+    /// <summary>Identity of the source Gesture, or null when resolving an unassociated anchor collection.</summary>
+    public string? GestureId { get; }
 
     /// <summary>Resolved anchors in the source Gesture's declared order.</summary>
     public IReadOnlyList<ResolvedGestureAnchor> Anchors { get; }
@@ -135,7 +142,9 @@ public static class GestureRigAnchorResolver
                 $"Evaluated rig pose belongs to Gesture '{evaluatedRigPose.GestureId}', not '{definition.Id}'.",
                 nameof(evaluatedRigPose));
 
-        return Resolve(definition.Anchors, evaluatedRigPose.RigPose, bindings);
+        var resolved = Resolve(definition.Anchors, evaluatedRigPose.RigPose, bindings);
+        return new ResolvedGestureAnchorSet(
+            resolved.RigId, resolved.Anchors, evaluatedRigPose.GestureId);
     }
 
     private static Matrix4x4 ToMatrix(PoseTransform transform)
