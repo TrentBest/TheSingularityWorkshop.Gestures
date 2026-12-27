@@ -52,7 +52,7 @@ public sealed class GestureRigAnchorResolverTests
             new GestureRigAnchorBinding("rear", "carriage")
         ]);
 
-        Assert.Equal(["front", "rear"], result.Anchors.Select(anchor => anchor.Name));
+        Assert.Equal(new[] { "front", "rear" }, result.Anchors.Select(anchor => anchor.Name));
         Assert.All(result.Anchors, anchor => Assert.Equal("carriage", anchor.ParentPartId));
     }
 
