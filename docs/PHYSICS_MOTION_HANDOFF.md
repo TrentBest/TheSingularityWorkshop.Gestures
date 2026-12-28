@@ -93,16 +93,18 @@ This is real reciprocal contract/test evidence, but not yet a full Gesture-to-Ph
 
 ## 8. Next integration experiment
 
-Build on the already implemented Physics trajectory and contact-observation contracts rather than re-implementing them:
+Build on the already implemented Physics trajectory and contact-observation contracts rather than re-implementing them. The first proof should be intentionally smaller than a mime performance:
 
-1. Select one existing deterministic Gesture with a single translation track and an explicit caller-owned rig-part mapping. Pin its definition, variation sample, rig identity, and evaluation schedule.
-2. In a host-side/test-only adapter, map that track to one stable Physics actor identity and a declared world-frame pose. Document the transform composition and units; do not infer a Physics shape from a semantic anchor.
-3. Construct a Physics `PrescribedKinematicMotionDefinition` only for a path that can be represented by its supported constant-velocity or quintic profile. If the Gesture's piecewise keyframes cannot be represented without changing semantics, report the mismatch instead of silently approximating it.
-4. Supply achieved `RigidBodyState` separately and validate the requested-versus-achieved distinction with Physics' existing commit validator.
-5. Use an existing Physics contact-producing model to obtain an observation, then exercise the existing test-only Physics-to-Gestures adapter. Keep contact detection, support conclusions, and physical state ownership in Physics.
-6. Record the exact unsupported boundary: multi-part rig topology, per-part physical geometry, joint constraints/reaction loads, and articulated dynamics remain out of scope until Physics supplies those contracts.
+1. Use a purpose-built integration-test fixture containing one Gesture with exactly one animated translation track and two keyframes. The current Motion Studio mime procedures are multi-track performance sequences; none should be treated as a ready-made single rigid-body trajectory.
+2. Pin the Gesture definition, version/revision, duration, `GestureVariation.None`, identity seed, rig identity, track-to-part binding, and sample schedule. Use an identity rig/world transform for the first fixture, or document every transform conversion explicitly.
+3. Admit the fixture to Physics' `ConstantVelocity` profile only if its translation is exactly affine over the full normalized interval, orientation and scale remain unchanged, the lateral root offset is zero, and the host maps elapsed seconds to normalized Gesture progress without rescaling or clamping differences. A piecewise Gesture with changing segment slopes is not eligible.
+4. Do not map the current linear Gesture evaluator to Physics' `QuinticSmoothStep` profile. Gesture interpolation is piecewise linear; relabeling its clock or sampling it at a few points does not make the path quintic. A different profile requires a separately authored and tested source motion contract.
+5. In the Physics-owned `tests/GesturesIntegration` composition, map the resolved single part to one stable Physics actor and an explicitly supplied Physics body shape. A semantic Gesture anchor is not a body shape, collision boundary, or mass distribution.
+6. Construct the Physics `PrescribedKinematicMotionDefinition` only after proving start/destination pose, duration, logical start time, speed limits, and frame/unit conversion. Supply achieved `RigidBodyState` separately and exercise the existing requested-versus-achieved commit validation.
+7. Use an existing Physics contact-producing model to obtain an observation, then exercise the existing test-only Physics-to-Gestures adapter. Keep contact detection, support conclusions, and physical state ownership in Physics.
+8. Record the exact unsupported boundary: multi-part rig topology, per-part physical geometry, joint constraints/reaction loads, and articulated dynamics remain out of scope until Physics supplies those contracts.
 
-The acceptance result should be a narrow host/test composition proving identity, frame/time mapping, requested-versus-achieved separation, and observation round-trip. It must not claim a production articulated-body simulation or freeze a cross-package public adapter prematurely.
+The acceptance result should be a narrow host/test composition proving identity, frame/time mapping, exact path equivalence, requested-versus-achieved separation, and observation round-trip. It must not claim a production articulated-body simulation or freeze a cross-package public adapter prematurely.
 
 ## 9. Historical geometric/trajectory research
 
@@ -125,22 +127,3 @@ The experiment should report position/time error, derivative validity, broadphas
 
 ![The Singularity Workshop](https://raw.githubusercontent.com/TrentBest/FSM_API/master/Documentation/Branding/TheSingularityWorkshop.png)
 
-
-Before adding a public API:
-
-1. Choose one simple translation path with a stable target identity.
-2. Define its logical time mapping and motion mode.
-3. Evaluate position at deterministic sample times and compare it with an analytic reference.
-4. Declare the velocity discontinuity at a piecewise-linear keyframe.
-5. Map the finite body shape through the path and calculate conservative swept bounds.
-6. Compare predicted sphere contact with the existing Physics constant-velocity swept-sphere baseline.
-7. Add a second case with constant acceleration and a third with a curved path; record when the source motion contract cannot provide sufficient bounds.
-8. Keep detection observational and do not mutate authoritative body state.
-
-The experiment should report position/time error, derivative validity, broadphase candidates, confirmed contacts, prediction subdivisions, and determinism. Only after this evidence should the packages freeze a shared adapter contract.
-
----
-
-*The Singularity Workshop — edify, not mystify.*
-
-![The Singularity Workshop](https://raw.githubusercontent.com/TrentBest/FSM_API/master/Documentation/Branding/TheSingularityWorkshop.png)
