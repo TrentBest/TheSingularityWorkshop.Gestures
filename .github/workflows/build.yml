@@ -120,6 +120,67 @@ jobs:
       - name: Export source-backed soccer, soldier, and Motion Studio mime pose snapshots and per-point motion tracks
         run: dotnet run --project tools/motion-trace-exporter/motion-trace-exporter.csproj --configuration Release --no-build -- --output docs/assets/gesture-motion-trace.json --source-revision "${{ github.sha }}"
 
+      - name: Validate exported Motion Studio mime phase contract
+        shell: python {0}
+        run: |
+          import json
+          from pathlib import Path
+
+          trace_path = Path("docs/assets/gesture-motion-trace.json")
+          document = json.loads(trace_path.read_text(encoding="utf-8"))
+          if document.get("schema") != "gestures.motion-trace.v1":
+              raise SystemExit("Unexpected motion trace schema.")
+
+          expected = {
+              "mime.wall-resistance",
+              "mime.elevator-ride",
+              "mime.invisible-box",
+              "mime.rope-balance",
+              "mime.digital-elevator-glitch",
+          }
+          procedures = {
+              procedure.get("gestureId"): procedure
+              for procedure in document.get("procedures", [])
+          }
+          missing = expected - procedures.keys()
+          if missing:
+              raise SystemExit(f"Missing Motion Studio mime procedures: {sorted(missing)}")
+
+          failures = []
+          for gesture_id in sorted(expected):
+              phases = procedures[gesture_id].get("phases")
+              if not isinstance(phases, list) or not phases:
+                  failures.append(f"{gesture_id}: authored phase list is missing or empty")
+                  continue
+
+              phase_ids = [phase.get("id") for phase in phases]
+              if any(not isinstance(phase_id, str) or not phase_id for phase_id in phase_ids):
+                  failures.append(f"{gesture_id}: phase IDs must be non-empty strings")
+              if len(phase_ids) != len(set(phase_ids)):
+                  failures.append(f"{gesture_id}: phase IDs must be unique")
+
+              previous_end = 0.0
+              for phase in phases:
+                  start = phase.get("startProgression")
+                  end = phase.get("endProgression")
+                  if not isinstance(start, (int, float)) or not isinstance(end, (int, float)):
+                      failures.append(f"{gesture_id}: phase bounds must be numeric")
+                      continue
+                  if not (0.0 <= start < end <= 1.0):
+                      failures.append(f"{gesture_id}: invalid phase interval {start}..{end}")
+                  if abs(start - previous_end) > 1e-9:
+                      failures.append(f"{gesture_id}: phase sequence has a gap or overlap at {start}")
+                  previous_end = end
+
+              if abs(phases[0].get("startProgression", -1.0)) > 1e-9:
+                  failures.append(f"{gesture_id}: phase sequence must start at progression zero")
+              if abs(previous_end - 1.0) > 1e-9:
+                  failures.append(f"{gesture_id}: phase sequence must end at progression one")
+
+          if failures:
+              raise SystemExit("\\n".join(failures))
+          print(f"Validated authored phase identity and contiguous progression for {len(expected)} mime procedures.")
+
       - name: Validate documentation SVG XML and visible provenance
         shell: python {0}
         run: |
