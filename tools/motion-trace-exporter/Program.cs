@@ -33,7 +33,7 @@ var procedures = new[]
     new ProcedureInput(SoldierGestureCatalog.Salute, GestureVariation.None)
 }
 .Concat(MotionStudioMimeGestureCatalog.All.Select(procedure =>
-    new ProcedureInput(procedure.Gesture, GestureVariation.None)))
+    new ProcedureInput(procedure.Gesture, GestureVariation.None, procedure.Phases)))
 .ToArray();
 
 var outputPath = "docs/assets/gesture-motion-trace.json";
@@ -79,6 +79,8 @@ var procedureTraces = procedures.Select(input =>
         sampleCount,
         identitySeed.ToString("X16"),
         anchors,
+        input.Phases?.Select(static phase =>
+            new PhaseDto(phase.Id, phase.StartProgression, phase.EndProgression)).ToArray() ?? [],
         poses,
         tracks);
 }).ToArray();
@@ -152,7 +154,10 @@ static float[] ToVector(Vector3 value) => [value.X, value.Y, value.Z];
 
 static float[] ToQuaternion(Quaternion value) => [value.X, value.Y, value.Z, value.W];
 
-internal sealed record ProcedureInput(GestureDefinition Definition, GestureVariation Variation);
+internal sealed record ProcedureInput(
+    GestureDefinition Definition,
+    GestureVariation Variation,
+    IReadOnlyList<MotionStudioMimePhase>? Phases = null);
 internal sealed record MotionTraceDocument(
     string Schema,
     SourceDto Source,
@@ -166,9 +171,11 @@ internal sealed record ProcedureTraceDto(
     int SampleCount,
     string IdentitySeed,
     IReadOnlyList<AnchorDto> Anchors,
+    IReadOnlyList<PhaseDto> Phases,
     IReadOnlyList<PoseDto> Poses,
     IReadOnlyList<TrackDto> Tracks);
 internal sealed record AnchorDto(string Name, string ParentJoint);
+internal sealed record PhaseDto(string Id, double StartProgression, double EndProgression);
 internal sealed record PoseDto(
     double ElapsedSeconds,
     double GestureProgress,
