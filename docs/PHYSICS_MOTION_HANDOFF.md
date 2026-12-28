@@ -79,7 +79,52 @@ The repository already contains a dependency-free Python [motion-lab harness](..
 
 That harness is useful evidence for the motion-law research, but it does **not** provide a world-space (f(t)) contract in the .NET evaluator, finite-body trajectory bounds, angular derivatives, or collision prediction. Do not duplicate its scalar spring-damper experiment as if it solved the motion-to-contact problem. The next experiment is a separate geometric/trajectory study, with the existing harness retained as the scalar response reference.
 
-## 7. First integration experiment
+## 7. Current reciprocal Physics implementation (development)
+
+A read-only review of Physics `development` at commit `c5390b37c723a983fe1143a71ebd8d4c048af587` found more integration work than this handoff previously recorded:
+
+- Physics implements `PrescribedKinematicMotionDefinition` and a pure absolute-logical-time evaluator with `ConstantVelocity` and `QuinticSmoothStep` profiles. Its documented contract uses metres, seconds, radians, a right-handed world frame, stable actor/definition identity, and explicit speed/acceleration ceilings. A separately supplied achieved `RigidBodyState` is required for commit/arrival validation.
+- Physics contains `tests/GesturesIntegration/PhysicsContactObservationAdapter.cs` and focused tests. This test-only adapter maps a valid Physics `ContactObservation` into Gestures' `ContactObservation`, preserving contact identity and representable normal force. Missing measurements remain unavailable; impulse is not converted into force; load outcome remains `NotEvaluated`; inactive contact maps to `NoContact` without inventing release history. The integration test project references both packages, while the Physics core remains independent of Gestures.
+- Physics' `ContactObservation` documents world-frame metres for contact point, a unit A-to-B normal, metres/second for relative velocity, newtons for optional normal force, newton-seconds for optional impulse, and explicit logical step/time.
+- Physics' `docs/ARTICULATED_MECHANICS_CONTRACT.md` still marks general articulated rigid-body solving, constraint reaction loads, structural failure, and topology changes as proposed/future work. Its current observation primitives must not be mistaken for those capabilities.
+- Physics' `docs/MOTION_DRIVEN_INTERACTION_PIPELINE.md` explicitly limits the prescribed-motion evaluator: it is not a general Gestures adapter, collision/contact solver, articulated limb dynamics, gait, balance, obstacle response, or environmental resistance. The Experiences host-composition sample is synthetic and no-contact.
+
+This is real reciprocal contract/test evidence, but not yet a full Gesture-to-Physics motion integration. The existing adapter translates Physics observations back into Gestures feedback; it does not convert `ResolvedArticulatedRigPose` or `ResolvedGestureAnchorSet` into Physics body geometry, prescribed-motion definitions, or achieved state. The prescribed-motion API currently describes one rigid actor trajectory, not a multi-part articulated rig. No shared rig-to-body/shape mapping or production world-host transaction has been established.
+
+## 8. Next integration experiment
+
+Build on the already implemented Physics trajectory and contact-observation contracts rather than re-implementing them:
+
+1. Select one existing deterministic Gesture with a single translation track and an explicit caller-owned rig-part mapping. Pin its definition, variation sample, rig identity, and evaluation schedule.
+2. In a host-side/test-only adapter, map that track to one stable Physics actor identity and a declared world-frame pose. Document the transform composition and units; do not infer a Physics shape from a semantic anchor.
+3. Construct a Physics `PrescribedKinematicMotionDefinition` only for a path that can be represented by its supported constant-velocity or quintic profile. If the Gesture's piecewise keyframes cannot be represented without changing semantics, report the mismatch instead of silently approximating it.
+4. Supply achieved `RigidBodyState` separately and validate the requested-versus-achieved distinction with Physics' existing commit validator.
+5. Use an existing Physics contact-producing model to obtain an observation, then exercise the existing test-only Physics-to-Gestures adapter. Keep contact detection, support conclusions, and physical state ownership in Physics.
+6. Record the exact unsupported boundary: multi-part rig topology, per-part physical geometry, joint constraints/reaction loads, and articulated dynamics remain out of scope until Physics supplies those contracts.
+
+The acceptance result should be a narrow host/test composition proving identity, frame/time mapping, requested-versus-achieved separation, and observation round-trip. It must not claim a production articulated-body simulation or freeze a cross-package public adapter prematurely.
+
+## 9. Historical geometric/trajectory research
+
+Before adding a public API:
+
+1. Choose one simple translation path with a stable target identity.
+2. Define its logical time mapping and motion mode.
+3. Evaluate position at deterministic sample times and compare it with an analytic reference.
+4. Declare the velocity discontinuity at a piecewise-linear keyframe.
+5. Map the finite body shape through the path and calculate conservative swept bounds.
+6. Compare predicted sphere contact with the existing Physics constant-velocity swept-sphere baseline.
+7. Add a second case with constant acceleration and a third with a curved path; record when the source motion contract cannot provide sufficient bounds.
+8. Keep detection observational and do not mutate authoritative body state.
+
+The experiment should report position/time error, derivative validity, broadphase candidates, confirmed contacts, prediction subdivisions, and determinism. Only after this evidence should the packages freeze a shared adapter contract.
+
+---
+
+*The Singularity Workshop — edify, not mystify.*
+
+![The Singularity Workshop](https://raw.githubusercontent.com/TrentBest/FSM_API/master/Documentation/Branding/TheSingularityWorkshop.png)
+
 
 Before adding a public API:
 
