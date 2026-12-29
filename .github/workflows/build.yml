@@ -180,7 +180,7 @@ jobs:
                   failures.append(f"{gesture_id}: phase sequence must end at progression one")
 
           if failures:
-              raise SystemExit("\\n".join(failures))
+              raise SystemExit("\n".join(failures))
           print(f"Validated authored phase identity and contiguous progression for {len(expected)} mime procedures.")
 
       - name: Validate documentation SVG XML and visible provenance
