@@ -163,4 +163,25 @@ public sealed class GestureRigAnchorResolverTests
                 new GestureRigAnchorBinding("grip", "root")
             ]));
     }
+
+    [Fact]
+    public void RejectsFiniteAnchorAndRigTransformsWhoseCompositionOverflows()
+    {
+        var rig = ArticulatedRigPoseResolver.Resolve(new ArticulatedRigDefinition(
+            "large-scale.rig", PoseTransform.Identity,
+            [new ArticulatedRigNodeDefinition(
+                "root", null,
+                new PoseTransform(Vector3.Zero, Quaternion.Identity, new Vector3(1e20f)))]));
+        var anchor = new GestureAnchor(
+            "extreme-offset", "root-track",
+            new PoseTransform(Vector3.Zero, Quaternion.Identity, new Vector3(1e20f)));
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            GestureRigAnchorResolver.Resolve(
+                [anchor], rig,
+                [new GestureRigAnchorBinding("extreme-offset", "root")]));
+
+        Assert.Contains("Resolved world transform", exception.Message);
+        Assert.Contains("not finite", exception.Message);
+    }
 }
