@@ -132,17 +132,17 @@ jobs:
               raise SystemExit("Unexpected motion trace schema.")
 
           expected = {
-              "mime.wall-resistance",
-              "mime.elevator-ride",
-              "mime.invisible-box",
-              "mime.rope-balance",
-              "mime.digital-elevator-glitch",
+              "mime.wall-resistance": ["approach", "palms-find-plane", "compress", "recoil", "inspect"],
+              "mime.elevator-ride": ["enter", "brace", "rise", "float-at-stop", "exit"],
+              "mime.invisible-box": ["discover-corner", "trace-edge", "test-lid", "climb-in", "trapped-look", "escape"],
+              "mime.rope-balance": ["reach-for-rope", "grip", "tension-test", "balance", "recover", "release"],
+              "mime.digital-elevator-glitch": ["call-lift", "doors-open-sideways", "step-through", "rise-without-moving", "arrive-upside-down", "politely-reset"],
           }
           procedures = {
               procedure.get("gestureId"): procedure
               for procedure in document.get("procedures", [])
           }
-          missing = expected - procedures.keys()
+          missing = expected.keys() - procedures.keys()
           if missing:
               raise SystemExit(f"Missing Motion Studio mime procedures: {sorted(missing)}")
 
@@ -154,6 +154,8 @@ jobs:
                   continue
 
               phase_ids = [phase.get("id") for phase in phases]
+              if phase_ids != expected[gesture_id]:
+                  failures.append(f"{gesture_id}: phase IDs/order differ from the authored catalogue")
               if any(not isinstance(phase_id, str) or not phase_id for phase_id in phase_ids):
                   failures.append(f"{gesture_id}: phase IDs must be non-empty strings")
               if len(phase_ids) != len(set(phase_ids)):
