@@ -19,6 +19,10 @@ dotnet test TheSingularityWorkshop.Gestures.slnx --configuration Release --no-bu
 
 The package is not published by this guide. NuGet publication remains a separately governed maintainer action.
 
+## Executable external-consumer proof
+
+The repository includes [`samples/external-consumer`](../samples/external-consumer/README.md), a standalone .NET 10 console project whose only project reference is the Gestures library. It creates a definition and semantic anchor, advances caller-driven playback, exercises pause/resume/cancel, and samples named transform tracks. The canonical build workflow builds and runs this project on every eligible source push. This proves project-reference consumption of the source project; it does not prove consumption of a published NuGet package.
+
 ## 1. Define and evaluate a procedure
 
 A `GestureDefinition` is an immutable, engine-neutral set of normalized `GestureKeyframe` values and optional semantic `GestureAnchor` values. Keyframes must start at 0, end at 1, and increase strictly. Each frame maps stable transform names to `PoseTransform` values.
