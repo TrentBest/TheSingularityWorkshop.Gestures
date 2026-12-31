@@ -92,6 +92,9 @@ jobs:
       - name: Build
         run: dotnet build TheSingularityWorkshop.Gestures.slnx --configuration Release --no-restore
 
+      - name: Run standalone external Gestures consumer proof
+        run: dotnet run --project samples/external-consumer/ExternalConsumer.csproj --configuration Release
+
       - name: Verify MicroBundle adapter against pinned development source
         run: >
           dotnet build src/TheSingularityWorkshop.Gestures.MicroBundles/TheSingularityWorkshop.Gestures.MicroBundles.csproj
