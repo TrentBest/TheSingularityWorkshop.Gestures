@@ -195,6 +195,15 @@ var action = new GestureActionProcedure(
 
 The definition validates phase order/identity, synchronization membership, and timing bounds. It does not capture input, compare live timestamps, authorize the action, advance an execution session, or establish a successful pull. The host owns observations and policy; Physics owns contact, forces, mechanism movement, and physical outcomes.
 
+## Identity, versioning, compatibility, and rejection
+
+- `GestureDefinition.Id` is a stable semantic identifier supplied by the author; the definition itself has no intrinsic version field. Do not treat an ID as a content hash or assume two definitions with the same ID are interchangeable.
+- Provider discovery records (`GestureTargetProfile`) carry an explicit provider/offer `Version` string. Persist the provider ID, offer ID, and version together when a consumer needs to identify a selected offer. The discovery result index is query-local and is not a durable identity.
+- The current library project declares package version `0.1.0-alpha.1`. The sample and CI proof use a project reference, not a published package. No NuGet publication, cross-version negotiation, automatic migration, or serialized Gesture wire-format compatibility is implied.
+- The current lifecycle documentation does not promise bit-identical floating-point results across every runtime/CPU architecture, and no versioned serialized Gesture data format is defined yet. Consumers needing persistence across revisions must own an explicit versioned envelope and migration policy until that separate contract exists.
+- Invalid definitions, malformed transforms, invalid durations, and invalid time deltas fail through argument exceptions. Illegal playback state transitions fail with `InvalidOperationException`. Offer selection reports missing actor capabilities and semantic anchors as rejected offers with explicit reasons rather than silently selecting an incompatible offer.
+- Unsupported operations are intentionally not synthesized: playback does not provide looping, reverse playback, blending, branching, live input capture, or physical-outcome verification. The host must choose a supported path or implement its own separately owned policy.
+
 ## Ownership and non-guarantees
 
 | Concern | Owner |
