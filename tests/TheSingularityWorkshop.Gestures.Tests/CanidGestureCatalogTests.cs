@@ -64,4 +64,40 @@ public sealed class CanidGestureCatalogTests
         Assert.Equal(start.LocalTransforms, end.LocalTransforms);
         Assert.Equal(0f, start.RootOffset.Length());
     }
+
+    [Fact]
+    public void FoxLeapUsesTheCanidChannelsAndExposesCrouchTuckReachAndRecovery()
+    {
+        var gesture = CanidGestureCatalog.FoxLeap;
+        Assert.Equal("fox.leap.reference", gesture.Id);
+        Assert.Equal(4, gesture.Keyframes.Count);
+
+        var walkChannels = CanidGestureCatalog.FoxWalk.Keyframes[0].LocalTransforms.Keys
+            .Order(StringComparer.Ordinal).ToArray();
+        var leapChannels = gesture.Keyframes[0].LocalTransforms.Keys
+            .Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(walkChannels, leapChannels);
+
+        var crouch = GestureEvaluator.Evaluate(gesture, 0d, 1d);
+        var tuck = GestureEvaluator.Evaluate(gesture, .25d, 1d);
+        var reach = GestureEvaluator.Evaluate(gesture, .65d, 1d);
+        var recovery = GestureEvaluator.Evaluate(gesture, 1d, 1d);
+        var replay = GestureEvaluator.Evaluate(gesture, .25d, 1d);
+
+        Assert.True(tuck.LocalTransforms["forepaw_left"].Position.Y >
+                    crouch.LocalTransforms["forepaw_left"].Position.Y);
+        Assert.True(tuck.LocalTransforms["hindpaw_left"].Position.Y >
+                    crouch.LocalTransforms["hindpaw_left"].Position.Y);
+        Assert.True(reach.LocalTransforms["forepaw_left"].Position.Z >
+                    tuck.LocalTransforms["forepaw_left"].Position.Z);
+        Assert.Equal(tuck.LocalTransforms, replay.LocalTransforms);
+        Assert.Equal(PoseTransform.Identity, crouch.LocalTransforms["root"]);
+        Assert.Equal(PoseTransform.Identity, tuck.LocalTransforms["root"]);
+        Assert.Equal(PoseTransform.Identity, reach.LocalTransforms["root"]);
+        Assert.Equal(PoseTransform.Identity, recovery.LocalTransforms["root"]);
+        Assert.Equal(
+            GestureEvaluator.Evaluate(CanidGestureCatalog.FoxWalk, 0d, 1d).LocalTransforms,
+            recovery.LocalTransforms);
+    }
+
 }
