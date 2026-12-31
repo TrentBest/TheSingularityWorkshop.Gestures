@@ -7,6 +7,7 @@
 `CanidGestureCatalog` exposes:
 
 - `FoxWalk` (`fox.walk.reference`): five keyframes over normalized phase 0–1. The stride is closed at its endpoints and includes axial body, head/neck, paired fore/hind limbs and paws, and a two-segment tail.
+- `FoxLeap` (`fox.leap.reference`): a four-keyframe crouch → airborne tuck → forepaw reach → recovery procedure using the same provisional channels as `FoxWalk`. Its root remains fixed and the final pose returns to the stride reference pose.
 - `DogRest` (`dog.rest.reference`): a stable resting pose. It does not wake the dog, schedule behavior, or imply movement.
 
 These fixtures are intentionally modest. The fox cycle demonstrates complementary fore/hind paw phases and body/tail expression. It keeps the root transform fixed: a consumer must supply world displacement, path following, endpoint reversal, foot contact, and achieved movement from its own authoritative systems.
@@ -34,6 +35,8 @@ The base evaluator interpolates named local transforms independently. It does no
 - **Physics / habitat:** contact, support, collision, forces, and achieved root/limb movement.
 - **Renderer / Visualize:** hierarchy application, scene manifestation, and observer-relative presentation.
 - **StoryBuilder:** canonical scene identities, beats, and visitor journey.
+
+The leap is a requested local-pose sequence only. The consumer owns world trajectory, obstacle clearance, launch/landing timing, contact, support, and the decision to start or interrupt the procedure. It does not claim a successful jump or a collision-free landing. Existing `GesturePlayback` / `GestureSequencePlayback` remain the caller-driven lifecycle tools; no canid-specific behavior state machine is introduced.
 
 The fixtures are useful as a shared vocabulary discussion point for quadruped consumers such as SimpleDemos, but the consumer remains free to map a different asset topology. They do not add a dependency from Gestures to a specific experience.
 
