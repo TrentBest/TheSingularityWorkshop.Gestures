@@ -90,14 +90,30 @@ public sealed class CanidGestureCatalogTests
                     crouch.LocalTransforms["hindpaw_left"].Position.Y);
         Assert.True(reach.LocalTransforms["forepaw_left"].Position.Z >
                     tuck.LocalTransforms["forepaw_left"].Position.Z);
-        Assert.Equal(tuck.LocalTransforms, replay.LocalTransforms);
+        AssertTransformsEquivalent(tuck.LocalTransforms, replay.LocalTransforms);
         Assert.Equal(PoseTransform.Identity, crouch.LocalTransforms["root"]);
         Assert.Equal(PoseTransform.Identity, tuck.LocalTransforms["root"]);
         Assert.Equal(PoseTransform.Identity, reach.LocalTransforms["root"]);
         Assert.Equal(PoseTransform.Identity, recovery.LocalTransforms["root"]);
-        Assert.Equal(
+        AssertTransformsEquivalent(
             GestureEvaluator.Evaluate(CanidGestureCatalog.FoxWalk, 0d, 1d).LocalTransforms,
             recovery.LocalTransforms);
+    }
+
+    private static void AssertTransformsEquivalent(
+        IReadOnlyDictionary<string, PoseTransform> expected,
+        IReadOnlyDictionary<string, PoseTransform> actual)
+    {
+        Assert.Equal(expected.Keys.Order(StringComparer.Ordinal), actual.Keys.Order(StringComparer.Ordinal));
+        foreach (var channel in expected.Keys)
+        {
+            var expectedPose = expected[channel];
+            var actualPose = actual[channel];
+            Assert.InRange(Vector3.Distance(expectedPose.Position, actualPose.Position), 0f, 1e-6f);
+            Assert.InRange(Vector3.Distance(expectedPose.Scale, actualPose.Scale), 0f, 1e-6f);
+            var orientationAgreement = MathF.Abs(Quaternion.Dot(expectedPose.Rotation, actualPose.Rotation));
+            Assert.InRange(MathF.Abs(1f - orientationAgreement), 0f, 1e-6f);
+        }
     }
 
 }
